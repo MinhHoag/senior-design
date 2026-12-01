@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senior Design Worksheet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23111418'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5d6670,#9aa4b0);--line:light-dark(#e3e6ea,#262c35);--soft:light-dark(#f4f6f8,#161b22);--red:#d42020;--blue:#0a5cff;--amber:#e0a000;--green:#007a45;--violet:#9146e0;--pink:#c22a6e;--orange:#c25400}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(28px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0}
+.count{display:flex;gap:28px;flex-wrap:wrap}
+.count b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.count span{color:var(--mute);font-size:14px}
+.status{margin-top:18px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.status[data-kind=error]{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+button{font:inherit;cursor:pointer}
+.btn{font-size:14px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);min-height:38px}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.small{min-height:32px;padding:4px 10px;font-size:13px;border-color:var(--line)}
+.scroll{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:12px}
+.gantt{display:grid;min-width:1000px}
+.gantt>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:13px}
+.gh{background:var(--soft);font-weight:600;text-align:center;line-height:1.25}
+.gh small{display:block;color:var(--mute);font-weight:400}
+.brk{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
+.now{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+a.lane{font-weight:600;display:flex;flex-direction:column;justify-content:center;gap:4px;text-decoration:none}
+a.lane:hover{background:var(--soft)}
+.lane i{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.lane i u{display:block;height:100%;background:currentColor}
+.lane .nm{color:var(--mute);font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.cellblk{display:flex;flex-direction:column;justify-content:center;gap:4px;margin:4px 3px;border-radius:7px;color:#fff;font-weight:700;font-size:12.5px;padding:6px 8px;text-decoration:none}
+a.cellblk.amber{color:#1a1300}
+a.cellblk s{display:block;height:4px;border-radius:2px;background:rgb(255 255 255 / .35);overflow:hidden;text-decoration:none}
+a.cellblk s u{display:block;height:100%;background:#fff}
+a.cellblk.amber s{background:rgb(0 0 0 / .2)}a.cellblk.amber s u{background:#1a1300}
+a.cellblk.late{outline:3px solid var(--red);outline-offset:-3px}
+.goalc{text-align:center;font-weight:700;font-size:12px}
+.goalc b{display:inline-block;width:11px;height:11px;background:var(--ink);transform:rotate(45deg);margin-right:6px}
+.mile{font-size:12px;font-weight:600;line-height:1.25}
+.mile span{display:block;color:var(--mute);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--mute);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;display:flex;gap:8px;align-items:center}
+.tab .dot{width:12px;height:12px;border-radius:50%}
+.tab[aria-selected=true]{border-color:var(--ink)}
+.tab small{color:var(--mute);font-weight:500}
+.tab.sep{margin-left:8px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;border-left:8px solid var(--c);padding:4px 0 4px 16px;margin-bottom:20px}
+.ph h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+.ph p{margin:6px 0 0;color:var(--mute)}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+label.fld small{font-size:12px;font-weight:400}
+input[type=text],input[type=date],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:7px 10px;min-height:42px;width:100%}
+input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--blue))}
+.namebox input{width:14rem}
+.now-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:12px}
+.now-box>div{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.now-box b{font-size:30px;font-weight:800;white-space:nowrap}
+.now-box b.warn{color:var(--red)}
+.now-box span{font-size:14px;color:var(--mute);line-height:1.3}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 26px}
+.bar u{display:block;height:100%;background:var(--c)}
+.wk{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.wk h3{margin:0;font-size:16px;line-height:1.3}
+.wk h3 small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.wk h3 .wp{display:block;font-size:13px;font-weight:600;margin-top:4px}
+.mini{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px;max-width:7rem}
+.mini u{display:block;height:100%;background:var(--c)}
+.wk h3 em{font-style:normal;display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}
+.wk.thisw{background:color-mix(in srgb,var(--c) 8%,var(--bg));border-radius:10px;padding-inline:14px;border-top-color:transparent}
+ul{list-style:none;margin:0;padding:0}
+li.task{padding:6px 0}
+li.task>label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+li.task input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;margin:1px 0 0;cursor:pointer;display:grid;place-content:center}
+li.task input:checked{background:var(--c);border-color:var(--c)}
+li.task input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li.task.done .t{color:var(--mute);text-decoration:line-through}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 0 34px;font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.chip.late{background:var(--red);color:#fff}.chip.today,.chip.soon{background:var(--orange);color:#fff}.chip.week{background:var(--amber);color:#1a1300}.chip.ok{background:var(--green);color:#fff}
+.linkbtn{background:none;border:none;padding:2px 0;color:var(--ink);text-decoration:underline;font-size:13px;min-height:28px}
+.proofs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0 34px}
+.proofs a{display:grid;place-items:center;width:64px;height:48px;border-radius:6px;overflow:hidden;border:1px solid var(--line);font-size:11px;color:var(--mute);text-decoration:none;text-align:center}
+.proofs img{width:100%;height:100%;object-fit:cover;display:block}
+.edit{margin:8px 0 4px 34px;display:grid;gap:8px;max-width:640px}
+.edit .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .meta{margin:0}
+.card p{margin:8px 0 0}
+.form{border:1px solid var(--line);border-radius:12px;padding:16px;margin:24px 0;display:grid;gap:12px;background:var(--soft)}
+.form h3{margin:0;font-size:17px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:12px}
+.empty{color:var(--mute);padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+#panel:focus{outline:none}
+@media(max-width:600px){.wk{grid-template-columns:1fr;gap:4px}.ph{grid-template-columns:1fr}.namebox input{width:100%}.meta,.proofs,.edit{margin-left:0}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="title">Senior Design worksheet</h1>
+      <p class="sub" id="sub">Loading the plan from Notion</p>
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
+  <div class="scroll"><div class="gantt" id="gantt" aria-label="Weekly plan per person"></div></div>
+  <div class="legend"><span>Each block: tasks done / tasks that week</span><span>Red outline: something overdue</span><span>◆ Goal: whole team checks together</span><span>Pick a name to open their checklist</span></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
+  <div id="panel" role="tabpanel" tabindex="-1"></div>
+</div></section>
+<script>
+// ===== config =====
+const API=(window.TRACKER_API||'').replace(/\/+$/,'');
+const DEMO=!API;
+const COLORS={P1:'red',P2:'blue',P3:'amber',P4:'green',P5:'violet'};
+const DAY=864e5;
+const ISSUE_STATUSES=['Open','Workaround found','Resolved','Not resolved (documented)'];
+const SECTIONS=['Sensors','Detection & TinyML','Embedded integration','Alerts & test rig','IoT dashboard','Results','Conclusion'];
+
+// ===== state =====
+let S={people:[],tasks:[],issues:[],milestones:[],weeks:[],notionUrl:''};
+let cur=(location.hash||'').slice(1)||'goals';
+const open=new Set(); // task ids whose edit row is open
+
+// ===== helpers =====
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s)return null;const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=d=>d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+const dayFmt=d=>d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
+const daysTo=s=>{const d=pd(s);return d?Math.round((d-today())/DAY):null};
+const person=id=>S.people.find(p=>p.id===id);
+const pname=id=>{const p=person(id);return p?(p.name||p.slot):'Whole team'};
+const color=p=>COLORS[p?.slot]||'violet';
+const pct=ts=>ts.length?Math.round(100*ts.filter(t=>t.done).length/ts.length):0;
+const frac=ts=>`${ts.filter(t=>t.done).length}/${ts.length}`;
+const short=t=>t.length>48?t.slice(0,46)+'…':t;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const weekOrder=w=>{const i=S.weeks.indexOf(w);return i<0?999:i};
+const byDue=(a,b)=>(a.due||'9').localeCompare(b.due||'9')||weekOrder(a.week)-weekOrder(b.week);
+function status(t){
+ if(t.done)return {k:'ok',txt:'Done'};
+ const n=daysTo(t.due);if(n===null)return {k:'',txt:'No date'};
+ if(n<0)return {k:'late',txt:`${plural(-n,'day')} late`};
+ if(n===0)return {k:'today',txt:'Due today'};
+ if(n<=3)return {k:'soon',txt:`Due in ${plural(n,'day')}`};
+ if(n<=7)return {k:'week',txt:`Due in ${n} days`};
+ return {k:'',txt:`Due ${fmt(pd(t.due))}`};
+}
+const overdue=t=>!t.done&&daysTo(t.due)!==null&&daysTo(t.due)<0;
+
+// ===== API (or demo store) =====
+const api={
+ async state(){
+  if(DEMO){
+   try{const o=JSON.parse(localStorage.getItem('bst-demo')||'null');if(o&&o.tasks)return o}catch{}
+   const r=await fetch('sample.json');if(!r.ok)throw new Error('Demo data is missing.');return r.json();
+  }
+  const r=await fetch(API+'/api/state');const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'The server did not answer.');return d;
+ },
+ async send(method,path,body){
+  if(DEMO){persistDemo();return {ok:true}}
+  const form=body instanceof FormData;
+  const r=await fetch(API+path,{method,headers:form?{}:{'content-type':'application/json'},body:form?body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Save failed.');return d;
+ }
+};
+function persistDemo(){try{localStorage.setItem('bst-demo',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,proof:t.proof.filter(f=>!String(f.url).startsWith('blob:'))}))}))}catch{}}
+
+// ===== status line =====
+function setStatus(text,kind='',action=null){
+ const s=document.getElementById('status');s.dataset.kind=kind;s.textContent='';
+ const t=document.createElement('span');t.textContent=text;s.append(t);
+ if(action){const b=document.createElement('button');b.type='button';b.className='btn small';b.textContent=action.label;b.onclick=action.run;s.append(b)}
+}
+const idleText=()=>DEMO?'Demo mode: changes stay in this browser. Connect the Notion Worker to share them with the team.':`Live from Notion. Updated ${new Date(S.loadedAt||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
+// Optimistic change: apply locally, save, undo on failure and offer a retry.
+async function save(label,apply,undo,call,{reload=false}={}){
+ apply();render();setStatus('Saving…');
+ try{await call();setStatus(`Saved${DEMO?' in this browser':' to Notion'}: ${label}`);if(reload&&!DEMO)refresh(true)}
+ catch(e){undo();render();setStatus(`Could not save ${label}. ${e.message||''}`.trim(),'error',{label:'Try again',run:()=>save(label,apply,undo,call,{reload})})}
+}
+
+// ===== chart columns, built from the data =====
+function columns(){
+ const cols=S.weeks.filter(w=>S.tasks.some(t=>t.week===w)).map(w=>{const ds=S.tasks.filter(t=>t.week===w&&t.due).map(t=>t.due).sort();return {key:w,label:w,start:ds[0]||'',end:ds[ds.length-1]||''}});
+ S.milestones.filter(m=>m.kind==='Break'&&m.date).forEach(m=>{const i=cols.findIndex(c=>c.end&&c.end>m.date);cols.splice(i<0?cols.length:i,0,{key:'break-'+m.id,label:m.title||'Break',start:m.date,end:m.date,brk:true})});
+ return cols;
+}
+const nowCol=cols=>cols.findIndex(c=>!c.brk&&c.end&&c.end>=isoDay(today()));
+
+// ===== render =====
+function render(){
+ const a=document.activeElement,key=a?.dataset?.fk?`[data-fk="${a.dataset.fk}"]`:null;
+ renderHead();renderGantt();renderTabs();renderPanel();
+ if(key)document.querySelector(key)?.focus();
+}
+function renderHead(){
+ const dues=S.tasks.map(t=>t.due).filter(Boolean).sort(),last=pd(dues[dues.length-1]);
+ document.getElementById('title').textContent='Senior Design worksheet';
+ const openIssues=S.issues.filter(i=>i.entryType==='Issue'&&i.status==='Open').length;
+ document.getElementById('sub').textContent=`Blind Spot prototype${last?' · until '+last.toLocaleDateString('en-US',{month:'long',day:'numeric'}):''} · ${plural(S.people.length,'person').replace('persons','people')} · ${plural(S.tasks.length,'task')} · ${plural(openIssues,'open issue')}`;
+ const next=S.tasks.filter(t=>!t.done&&daysTo(t.due)!==null&&daysTo(t.due)>=0).sort(byDue)[0],late=S.tasks.filter(overdue).length;
+ document.getElementById('count').innerHTML=(next?`<div><b>${daysTo(next.due)===0?'Today':plural(daysTo(next.due),'day')}</b><span>until next deadline, ${esc(dayFmt(pd(next.due)))}</span></div>`:'')+
+  `<div><b>${pct(S.tasks)}%</b><span>team checklist done</span></div>`+(late?`<div><b style="color:var(--red)">${late}</b><span>overdue tasks</span></div>`:'');
+}
+function renderGantt(){
+ const cols=columns(),nc=nowCol(cols),g=document.getElementById('gantt');
+ const cls=(c,i)=>`${c.brk?'brk':''} ${i===nc?'now':''}`;
+ g.style.gridTemplateColumns=`10rem repeat(${cols.length},minmax(68px,1fr))`;
+ let h=`<div class="gh" style="text-align:left">Week</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
+ const ms=S.milestones.filter(m=>m.kind!=='Break'&&m.date);
+ if(ms.length)h+=`<div style="color:var(--mute)">Course dates</div>`+cols.map((c,i)=>{const prev=cols.slice(0,i).filter(x=>x.end).pop();const here=ms.filter(m=>(m.date<=c.end||i===cols.length-1)&&(!prev||m.date>prev.end));return `<div class="${cls(c,i)}">${here.map(m=>`<div class="mile">${esc(m.title)}<span>${esc(fmt(pd(m.date)))}</span></div>`).join('')}</div>`}).join('');
+ S.people.forEach(p=>{const mine=S.tasks.filter(t=>t.personId===p.id),c0=cols[nc],cw=c0?mine.filter(t=>t.week===c0.key):[];
+  h+=`<a class="lane" href="#p-${p.id}" style="color:var(--${color(p)})"><span style="color:var(--ink)">${esc(p.name||p.slot)}</span><span class="nm">${esc(p.role)}</span><i><u style="width:${pct(mine)}%"></u></i><span class="nm">${c0?esc(c0.label)+': '+(cw.length?pct(cw)+'%':'no tasks')+' · ':''}all ${pct(mine)}%</span></a>`;
+  h+=cols.map((c,i)=>{const ts=mine.filter(t=>t.week===c.key);if(!ts.length)return `<div class="${cls(c,i)}"></div>`;
+   return `<div class="${cls(c,i)}" style="padding:0"><a class="cellblk ${color(p)} ${ts.some(overdue)?'late':''}" style="background:var(--${color(p)})" href="#p-${p.id}" aria-label="${esc(`${p.name||p.slot}, ${c.label}: ${frac(ts)} done`)}">${frac(ts)}<s><u style="width:${pct(ts)}%"></u></s></a></div>`}).join('')});
+ const goals=S.tasks.filter(t=>t.type==='goal');
+ h+=`<div style="color:var(--mute)">Team goals</div>`+cols.map((c,i)=>{const ts=goals.filter(t=>t.week===c.key);return `<div class="goalc ${cls(c,i)}">${ts.length?`<a href="#goals" style="color:inherit;text-decoration:none" aria-label="${esc(`Team goals, ${c.label}: ${frac(ts)} done`)}"><b></b>${frac(ts)}</a>`:''}</div>`}).join('');
+ g.innerHTML=h;
+}
+const TABS=()=>[...S.people.map(p=>'p-'+p.id),'goals','issues','drafts','calendar'];
+function renderTabs(){
+ const el=document.getElementById('tabs');
+ const tab=(id,dot,text,extra,sep)=>`<button class="tab ${sep?'sep':''}" type="button" role="tab" id="tab-${id}" aria-controls="panel" aria-selected="${cur===id}" tabindex="${cur===id?0:-1}" data-tab="${id}">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(text)}${extra!==''?` <small>${esc(extra)}</small>`:''}</button>`;
+ const goals=S.tasks.filter(t=>t.type==='goal'),openN=S.issues.filter(i=>i.entryType==='Issue'&&i.status!=='Resolved').length,drafts=S.issues.filter(i=>i.entryType&&i.entryType!=='Issue').length;
+ el.innerHTML=S.people.map(p=>tab('p-'+p.id,`var(--${color(p)})`,p.name||p.slot,pct(S.tasks.filter(t=>t.personId===p.id))+'%')).join('')+
+  tab('goals','var(--ink)','Team goals',pct(goals)+'%')+tab('issues','','Issues',openN?openN+' open':'',true)+tab('drafts','','Report drafts',drafts||'')+tab('calendar','','Course calendar',S.milestones.length||'');
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab});
+ document.getElementById('panel').setAttribute('aria-labelledby','tab-'+cur);
+}
+document.getElementById('tabs').addEventListener('keydown',e=>{
+ const k={ArrowRight:1,ArrowLeft:-1,Home:'first',End:'last'}[e.key];if(k===undefined)return;e.preventDefault();
+ const T=TABS(),i=T.indexOf(cur),n=k==='first'?0:k==='last'?T.length-1:(i+k+T.length)%T.length;
+ location.hash=T[n];setTimeout(()=>document.getElementById('tab-'+T[n])?.focus(),0);
+});
+
+// ----- one task row -----
+const isImg=f=>/\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(f.name||'')||String(f.url).startsWith('blob:');
+function taskItem(t){
+ const st=status(t),isOpen=open.has(t.id);
+ return `<li class="task ${t.done?'done':''}"><label><input type="checkbox" data-fk="cb-${t.id}" data-act="done" data-id="${t.id}" ${t.done?'checked':''}><span class="t">${esc(t.title)}</span></label>
+ <div class="meta"><span class="chip ${st.k}">${esc(st.txt)}</span>${t.notes?`<span>Note: ${esc(short(t.notes))}</span>`:''}
+  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Notes, proof, date'}</button>
+  ${t.url?`<a class="linkbtn" href="${esc(t.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>
+ ${t.proof.length?`<div class="proofs">${t.proof.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="Proof: ${esc(f.name)}">`:esc(short(f.name))}</a>`).join('')}</div>`:''}
+ ${isOpen?`<div class="edit">
+   <label class="fld">Note (blockers, links, results)<textarea data-fk="nt-${t.id}" data-id="${t.id}" data-act="notes">${esc(t.notes)}</textarea><small>Saves when you click outside the box</small></label>
+   <div class="row"><label class="fld">Due date<input type="date" data-fk="du-${t.id}" data-act="due" data-id="${t.id}" value="${esc(t.due)}"></label>
+   <label class="fld">Add proof (screenshot, photo, file up to 20 MB)<input type="file" data-fk="pf-${t.id}" data-act="proof" data-id="${t.id}" accept="image/*,.pdf,.csv,.txt,.zip"></label></div>
+ </div>`:''}</li>`;
+}
+function weekBlocks(ts){
+ const weeks=[...new Set(ts.map(t=>t.week))].sort((a,b)=>weekOrder(a)-weekOrder(b)),cols=columns(),cw=cols[nowCol(cols)]?.key;
+ return weeks.map(w=>{const ws=ts.filter(t=>t.week===w).sort(byDue),d=ws.map(t=>t.due).filter(Boolean).sort(),isNow=w===cw;
+  const range=d.length?(d[0]===d[d.length-1]?dayFmt(pd(d[0])):fmt(pd(d[0]))+'–'+fmt(pd(d[d.length-1]))):'';
+  return `<div class="wk ${isNow?'thisw':''}"><h3>${esc(w||'No week')}<small>${esc(range)}</small><span class="wp">${frac(ws)} · ${pct(ws)}%</span><i class="mini"><u style="width:${pct(ws)}%"></u></i>${isNow?'<em>This week</em>':''}</h3><ul>${ws.map(taskItem).join('')}</ul></div>`}).join('');
+}
+const opt=(v,label,selv)=>`<option value="${esc(v)}" ${v===selv?'selected':''}>${esc(label??v)}</option>`;
+const peopleOpts=()=>opt('','Pick a person')+S.people.map(p=>opt(p.id,p.name||p.slot)).join('');
+function addTaskForm(pid){
+ return `<form class="form" data-form="task" data-pid="${pid}"><h3>Add a ${pid?'task':'team goal'}</h3><div class="grid2">
+  <label class="fld">${pid?'Task':'Goal'}<input type="text" name="title" required maxlength="200" placeholder="What has to be done"></label>
+  <label class="fld">Week<select name="week">${S.weeks.map(w=>opt(w)).join('')}</select></label>
+  <label class="fld">Due date<input type="date" name="due"></label>
+  ${pid?`<label class="fld">Kind<select name="type">${opt('task','Task')}${opt('sign-off','Sign-off check')}</select></label>`:'<input type="hidden" name="type" value="goal">'}</div>
+  <div><button class="btn primary" type="submit">Add ${pid?'task':'goal'}</button></div></form>`;
+}
+function renderPanel(){
+ const el=document.getElementById('panel');
+ if(!S.people.length&&!S.tasks.length){el.innerHTML='';return}
+ if(cur.startsWith('p-')){
+  const p=person(cur.slice(2))||S.people[0];if(!p){el.innerHTML='';return}
+  const ts=S.tasks.filter(t=>t.personId===p.id),cols=columns(),cw=cols[nowCol(cols)]?.key,tw=ts.filter(t=>t.week===cw),late=ts.filter(overdue).length;
+  el.style.setProperty('--c',`var(--${color(p)})`);
+  el.innerHTML=`<div class="ph"><div><h2>${esc(p.name||p.slot)} · ${esc(p.role)}</h2><p>${plural(ts.length,'task')}${p.url?` · <a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">Open page in Notion</a>`:''}</p></div>
+   <label class="fld namebox">Your name<input type="text" data-fk="nm-${p.id}" data-act="name" data-id="${p.id}" value="${esc(p.name===p.slot?'':p.name)}" placeholder="e.g. Alex" maxlength="40" autocomplete="given-name"><small>Shows instead of ${esc(p.slot)} for the whole team</small></label></div>
+   <div class="now-box"><div><b>${tw.length?pct(tw)+'%':'0'}</b><span>${esc(cw||'This week')}<br>${tw.length?frac(tw)+' tasks done':'no tasks due'}</span></div><div><b>${pct(ts)}%</b><span>Overall<br>${frac(ts)} tasks</span></div><div><b class="${late?'warn':''}">${late}</b><span>Overdue<br>not ticked yet</span></div></div>
+   <div class="bar"><u style="width:${pct(ts)}%"></u></div>${ts.length?weekBlocks(ts):'<p class="empty">No tasks for this person yet. Add one below.</p>'}${addTaskForm(p.id)}`;
+ } else if(cur==='goals'){
+  const ts=S.tasks.filter(t=>t.type==='goal');el.style.setProperty('--c','var(--ink)');
+  el.innerHTML=`<div class="ph"><div><h2>Team goals</h2><p>Checked together at the weekly meeting on each goal date. Miss one: agree a fallback the same day.</p></div></div><div class="bar"><u style="width:${pct(ts)}%"></u></div>${ts.length?weekBlocks(ts):'<p class="empty">No team goals yet.</p>'}${addTaskForm('')}`;
+ } else if(cur==='issues'){
+  el.style.setProperty('--c','var(--red)');
+  const list=S.issues.filter(i=>i.entryType==='Issue').sort((a,b)=>(a.status==='Resolved')-(b.status==='Resolved')||(b.date||b.created||'').localeCompare(a.date||a.created||''));
+  el.innerHTML=`<div class="ph"><div><h2>Issues</h2><p>Problems you hit, especially features you could not finish. Each one becomes a page in Notion for the report.</p></div></div>
+  ${list.length?list.map(issueCard).join(''):'<p class="empty">No issues logged yet.</p>'}
+  <form class="form" data-form="issue"><h3>Log an issue</h3><div class="grid2">
+   <label class="fld">Title<input type="text" name="title" required maxlength="150" placeholder="e.g. Right sensor drops readings above 3 m"></label>
+   <label class="fld">Who<select name="personId">${peopleOpts()}</select></label>
+   <label class="fld">Related task<select name="taskId">${opt('','None')}${S.tasks.filter(t=>t.type!=='goal'&&!String(t.id).startsWith('new-')).sort(byDue).map(t=>opt(t.id,short(t.title))).join('')}</select></label>
+   <label class="fld">Status<select name="status">${ISSUE_STATUSES.map(s=>opt(s)).join('')}</select></label></div>
+   <label class="fld">What happened<textarea name="s1"></textarea></label>
+   <div class="grid2"><label class="fld">What we tried<textarea name="s2"></textarea></label><label class="fld">Why it isn't resolved, or how it was fixed<textarea name="s3"></textarea></label>
+   <label class="fld">Impact on the project<textarea name="s4"></textarea></label><label class="fld">Next step or fallback<textarea name="s5"></textarea></label></div>
+   <p style="margin:0;font-size:13px;color:var(--mute)">For screenshots: attach them to the related task (Notes, proof, date), or open the issue in Notion after saving.</p>
+   <div><button class="btn primary" type="submit">Save issue</button></div></form>`;
+ } else if(cur==='drafts'){
+  el.style.setProperty('--c','var(--blue)');
+  const list=S.issues.filter(i=>i.entryType&&i.entryType!=='Issue');
+  el.innerHTML=`<div class="ph"><div><h2>Report drafts</h2><p>Draft report sections, test results and meeting notes. Each one is a Notion page you can keep editing there.</p></div></div>
+  ${list.length?SECTIONS.concat(['']).map(s=>{const g=list.filter(i=>(i.section||'')===s);return g.length?`<h3>${esc(s||'No section')}</h3>`+g.map(issueCard).join(''):''}).join(''):'<p class="empty">No drafts yet.</p>'}
+  <form class="form" data-form="draft"><h3>New draft or result</h3><div class="grid2">
+   <label class="fld">Title<input type="text" name="title" required maxlength="150" placeholder="e.g. Sensor accuracy results"></label>
+   <label class="fld">Kind<select name="entryType">${['Report draft','Test result','Meeting note'].map(s=>opt(s)).join('')}</select></label>
+   <label class="fld">Report section<select name="section">${opt('','None')}${SECTIONS.map(s=>opt(s)).join('')}</select></label>
+   <label class="fld">Who<select name="personId">${peopleOpts()}</select></label></div>
+   <label class="fld">Summary (one or two sentences)<input type="text" name="summary" maxlength="300"></label>
+   <label class="fld">Text<textarea name="body" style="min-height:140px" placeholder="Write the draft. A blank line starts a new paragraph."></textarea></label>
+   <div><button class="btn primary" type="submit">Save draft</button></div></form>`;
+ } else {
+  el.style.setProperty('--c','var(--pink)');
+  const list=[...S.milestones].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
+  el.innerHTML=`<div class="ph"><div><h2>Course calendar</h2><p>Official dates from the course. Each one is saved to Notion and shown on the chart above. A "Break" adds a break column.</p></div></div>
+  ${list.length?list.map(m=>{const n=daysTo(m.date);return `<div class="card"><h3>${esc(m.title)}</h3><div class="meta"><span class="chip ${n!==null&&n>=0&&n<=7?'soon':''}">${esc(dayFmt(pd(m.date)))}${n!==null?` · ${n<0?plural(-n,'day')+' ago':n===0?'today':'in '+plural(n,'day')}`:''}</span>${m.kind?`<span>${esc(m.kind)}</span>`:''}${m.source?`<span>Source: ${esc(m.source)}</span>`:''}${m.url?`<a class="linkbtn" href="${esc(m.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>${m.required?`<p>${esc(m.required)}</p>`:''}</div>`}).join(''):'<p class="empty">No course dates yet. Add them when the schedule is out.</p>'}
+  <form class="form" data-form="milestone"><h3>Add a course date</h3><div class="grid2">
+   <label class="fld">Name<input type="text" name="title" required maxlength="120" placeholder="e.g. Final report due"></label>
+   <label class="fld">Date<input type="date" name="date" required></label>
+   <label class="fld">Kind<select name="kind">${['Course deadline','Presentation','Report due','Exam','Break','Team goal'].map(s=>opt(s)).join('')}</select></label>
+   <label class="fld">Source<input type="text" name="source" maxlength="120" placeholder="e.g. Syllabus, Canvas"></label></div>
+   <label class="fld">What's required<input type="text" name="required" maxlength="300"></label>
+   <div><button class="btn primary" type="submit">Add course date</button></div></form>`;
+ }
+}
+function issueCard(i){
+ const isIssue=i.entryType==='Issue',t=S.tasks.find(x=>x.id===i.taskId),saved=!String(i.id).startsWith('new-');
+ return `<div class="card"><h3>${esc(i.title)}</h3><div class="meta">${isIssue?`<label class="vh" for="st-${i.id}">Status of ${esc(i.title)}</label><select id="st-${i.id}" data-fk="st-${i.id}" data-act="istatus" data-id="${i.id}" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px">${ISSUE_STATUSES.map(s=>opt(s,s,i.status)).join('')}</select>`:`<span class="chip">${esc(i.entryType)}</span>`}
+  <span>${esc(pname(i.personId))}</span>${t?`<span>Task: ${esc(short(t.title))}</span>`:''}<span>${esc(fmt(pd(i.date||i.created)))}</span>${i.url?`<a class="linkbtn" href="${esc(i.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>
+  ${i.summary?`<p>${esc(i.summary)}</p>`:''}
+  ${saved&&!DEMO?`<form class="edit" style="margin-left:0" data-form="note" data-id="${i.id}"><div class="row"><label class="fld" style="flex:1">Add an update<input type="text" name="text" maxlength="1000" placeholder="What changed"></label><button class="btn small" type="submit">Add update</button></div></form>`:''}</div>`;
+}
+
+// ===== interactions =====
+const panel=document.getElementById('panel');
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=toggle]');if(!b)return;const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);render()});
+panel.addEventListener('change',e=>{
+ const el=e.target,act=el.dataset.act,id=el.dataset.id;if(!act)return;
+ const t=S.tasks.find(x=>x.id===id);
+ if(act==='done'){const v=el.checked,old=t.done;save(`${v?'ticked':'unticked'} “${short(t.title)}”`,()=>t.done=v,()=>t.done=old,()=>api.send('PATCH',`/api/tasks/${id}`,{done:v}))}
+ if(act==='notes'){const v=el.value.trim(),old=t.notes;if(v===old)return;save(`note on “${short(t.title)}”`,()=>t.notes=v,()=>t.notes=old,()=>api.send('PATCH',`/api/tasks/${id}`,{notes:v}))}
+ if(act==='due'){const v=el.value,old=t.due;save(`due date of “${short(t.title)}”, now ${v?dayFmt(pd(v)):'none'}`,()=>t.due=v,()=>t.due=old,()=>api.send('PATCH',`/api/tasks/${id}`,{due:v||null}))}
+ if(act==='proof'){const f=el.files[0];if(!f)return;if(f.size>20*1024*1024){setStatus('That file is over 20 MB. Pick a smaller one.','error');el.value='';return}
+  const local={name:f.name,url:URL.createObjectURL(f)},fd=new FormData();fd.append('file',f);
+  save(`proof “${f.name}” on “${short(t.title)}”`,()=>t.proof.push(local),()=>t.proof=t.proof.filter(x=>x!==local),()=>api.send('POST',`/api/tasks/${id}/proof`,fd),{reload:true})}
+ if(act==='name'){const p=person(id),v=el.value.trim()||p.slot,old=p.name;if(v===old)return;save(`${p.slot} now shows as ${v}`,()=>p.name=v,()=>p.name=old,()=>api.send('PATCH',`/api/people/${id}`,{name:v}))}
+ if(act==='istatus'){const i=S.issues.find(x=>x.id===id),v=el.value,old=i.status;save(`“${short(i.title)}” is now ${v}`,()=>i.status=v,()=>i.status=old,()=>api.send('PATCH',`/api/issues/${id}`,{status:v}))}
+});
+panel.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),kind=f.dataset.form,stamp=isoDay(today()),tmp='new-'+Date.now();
+ if(kind==='task'){const t={id:tmp,url:'',title:d.title.trim(),personId:f.dataset.pid,week:d.week,type:d.type,due:d.due,done:false,notes:'',proof:[]};
+  save(`new ${t.type==='goal'?'goal':'task'} “${short(t.title)}”`,()=>S.tasks.push(t),()=>S.tasks=S.tasks.filter(x=>x!==t),()=>api.send('POST','/api/tasks',{title:t.title,personId:t.personId,week:t.week,type:t.type,due:t.due||null}),{reload:true})}
+ if(kind==='issue'){const heads=['What happened','What we tried',"Why it isn't resolved (or how it was fixed)",'Impact on the project','Next step / fallback plan'];
+  const i={id:tmp,url:'',title:d.title.trim(),entryType:'Issue',personId:d.personId,taskId:d.taskId,status:d.status,section:'',date:stamp,summary:(d.s1||'').trim().slice(0,300)};
+  save(`issue “${short(i.title)}”`,()=>S.issues.push(i),()=>S.issues=S.issues.filter(x=>x!==i),()=>api.send('POST','/api/issues',{title:i.title,entryType:'Issue',personId:i.personId,taskId:i.taskId,status:i.status,date:i.date,summary:i.summary,sections:heads.map((h,k)=>[h,d['s'+(k+1)]||''])}),{reload:true})}
+ if(kind==='draft'){const i={id:tmp,url:'',title:d.title.trim(),entryType:d.entryType,personId:d.personId,taskId:'',status:'',section:d.section,date:stamp,summary:d.summary};
+  save(`${d.entryType.toLowerCase()} “${short(i.title)}”`,()=>S.issues.push(i),()=>S.issues=S.issues.filter(x=>x!==i),()=>api.send('POST','/api/issues',{title:i.title,entryType:i.entryType,personId:i.personId,section:i.section,date:i.date,summary:i.summary,sections:d.body?[['Draft',d.body]]:[]}),{reload:true})}
+ if(kind==='milestone'){const m={id:tmp,url:'',title:d.title.trim(),date:d.date,kind:d.kind,required:d.required,source:d.source};
+  save(`course date “${short(m.title)}”`,()=>S.milestones.push(m),()=>S.milestones=S.milestones.filter(x=>x!==m),()=>api.send('POST','/api/milestones',{title:m.title,date:m.date,kind:m.kind,required:m.required,source:m.source}),{reload:true})}
+ if(kind==='note'){const i=S.issues.find(x=>x.id===f.dataset.id),txt=(d.text||'').trim();if(!txt)return;
+  save(`update on “${short(i.title)}”`,()=>{},()=>{},()=>api.send('POST',`/api/issues/${i.id}/note`,{text:txt}))}
+ f.reset();
+});
+window.addEventListener('hashchange',()=>{
+ const h=(location.hash||'').slice(1);cur=TABS().includes(h)?h:'goals';renderTabs();renderPanel();
+ const tabs=document.getElementById('tabs'),r=tabs.getBoundingClientRect();
+ if(r.top<0||r.top>innerHeight*0.6)tabs.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+// ===== load, and stay in sync with Notion =====
+let loading=false;
+async function refresh(quiet){
+ if(loading)return;loading=true;
+ try{const d=await api.state();S={...S,...d};if(!TABS().includes(cur))cur='goals';render();if(!quiet||!document.getElementById('status').dataset.kind)setStatus(idleText())}
+ catch(e){if(!quiet)setStatus(`Could not load the plan. ${e.message||''}`.trim(),'error',{label:'Try again',run:()=>refresh()})}
+ finally{loading=false}
+}
+refresh();
+// Pick up teammates' changes every minute, but never while someone is typing.
+setInterval(()=>{if(DEMO||document.hidden)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;refresh(true)},60000);
+</script>
+</body>
+</html>

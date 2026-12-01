@@ -1,0 +1,16 @@
+name = "blind-spot-tracker-api"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Notion data sources (collection IDs) for the Senior Design Project page
+TASKS_DS = "429a892e-1d80-81b5-862f-000bd0cf826e"
+TEAM_DS = "429a892e-1d80-81a4-bd0c-000b0c444f18"
+ISSUES_DS = "429a892e-1d80-8177-91ce-000b66d9b00a"
+CALENDAR_DS = "429a892e-1d80-8198-b61b-000b42c8b140"
+NOTION_PAGE_URL = "https://app.notion.com/p/429a892e1d8081969cd5f87ff43d2cb0"
+# Comma-separated list of sites allowed to call this API, e.g. "https://yourname.github.io"
+ALLOWED_ORIGINS = "https://minhhoag.github.io"
+
+# The Notion token is a secret, not a var. Set it with:
+#   npx wrangler secret put NOTION_TOKEN
