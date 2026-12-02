@@ -55,6 +55,28 @@ Then lock the Worker to your site: in `worker/wrangler.toml` set `ALLOWED_ORIGIN
 
 The site re-reads Notion every minute, so edits made directly in Notion show up too.
 
+## How the Gantt chart reads Notion
+
+Keep the chart compact: it shows a short label for each block of work, not every task.
+
+| Chart part | Comes from |
+|---|---|
+| Columns (PDR, Week 1 to Week 12) | Tasks: **Week** select options |
+| Bar label (e.g. "Calibrate + coverage") | Tasks: **Block**, a short title of 1 to 3 words |
+| Bar length | Consecutive weeks for one role with the same **Block** merge into one bar |
+| Bar line (progress) | Share of that block's tasks marked **Done** |
+| Red outline | A task in the block is past its **Due date** and not done |
+| Phase row | Course Calendar rows with Kind = **Phase** (start and end date) |
+| Grey break column | Course Calendar rows with Kind = **Break** |
+| Team goals row | Tasks with Type = **goal** |
+
+When you change the plan in Notion to match real progress:
+
+- Give every task a short **Block** (e.g. "Drivers", "Rig in use"). The full detail stays in the task title, which shows in the checklist, not on the chart.
+- Use the exact same **Block** text in consecutive weeks to make one long bar. A different text starts a new bar.
+- Move a task to another week by changing its **Week**. The bar moves with it.
+- A task with no **Block** shows as "N tasks" on the chart.
+
 ## Notes
 
 - Anyone with the website link can make changes. Share it only with the team.
