@@ -27,8 +27,6 @@ button{font:inherit;cursor:pointer}
 .btn.primary{background:var(--ink);color:var(--bg)}
 .btn.small{min-height:32px;padding:4px 10px;font-size:13px;border-color:var(--line)}
 .scroll{overflow:auto;max-height:620px;margin-top:14px;border:1px solid var(--line);border-radius:12px}
-.gantt{display:grid;min-width:1000px}
-.gantt>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:13px}
 .gh{background:var(--soft);font-weight:600;text-align:center;line-height:1.25}
 .gh small{display:block;color:var(--mute);font-weight:400}
 .brk{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
@@ -64,26 +62,40 @@ input[type=text],input[type=date],select,textarea{font:inherit;font-size:15px;co
 input[type=file]{font:inherit;font-size:14px;color:var(--ink);width:100%;padding:6px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
 input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:9px 14px;margin-right:12px;background:var(--ink);color:var(--bg);cursor:pointer}
 input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));color:#fff}
-.gantt>.gh{position:sticky;top:0;z-index:3;min-height:52px;display:flex;flex-direction:column;justify-content:center}
-.gantt .tasklane{position:sticky;left:0;background:var(--bg);color:var(--ink);z-index:2;padding:9px 12px}
-.gantt .tasklane span{font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gantt .tasklane .nm{font-size:11px}
-.gantt .taskbar{height:22px;margin:10px 0;border-radius:3px;padding:0;position:relative;overflow:hidden}
-.gantt .taskbar u{display:block;height:100%;background:rgb(0 0 0 / .18)}
-.gantt .milestone-cell{display:flex;align-items:center;justify-content:center;min-height:44px}
-.gantt .milestone-diamond{display:block;width:13px;height:13px;transform:rotate(45deg);background:#000;border:1px solid #fff}
-.gantt .summarybar{margin:8px 1px;padding:6px;text-align:center;min-height:40px;border-radius:3px}
-.role-toggle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:0;min-height:54px;padding:9px 12px!important;position:sticky;left:0;z-index:2;font-weight:600}
-.role-toggle small{color:var(--mute);font-weight:400}
-.date-track{position:relative;min-height:54px;padding:0!important;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px)}
-.date-bar{position:absolute;top:17px;height:20px;min-width:3px;border-radius:3px;display:block}
-.summary-span{top:19px;height:16px;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,98% 60%,2% 60%,0 100%)}
-.date-point{position:absolute;top:22px;width:11px;height:11px;background:#000;border:1px solid #fff;transform:translateX(-50%) rotate(45deg)}
-.date-point.deadline{border-radius:50%;background:var(--mute);transform:translateX(-50%);width:9px;height:9px}
-.month-scale{position:sticky!important;top:0;display:block!important;padding:0!important;height:52px}
-.month-scale span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line)}
-.gantt-task-label{padding:12px!important;color:var(--ink);font-size:12px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:sticky;left:0;z-index:2;background:var(--bg)}
-.unscheduled{position:absolute;left:12px;top:16px;color:var(--mute)}
+.gc{--gbg:#ffffff;--gink:#111827;--gmute:#6b7280;--gline:#e5e7eb;background:var(--gbg);color:var(--gink);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-top:10px}
+.gc-in{min-width:1040px}
+.gc-row{display:grid;grid-template-columns:270px 1fr;border-bottom:1px solid var(--gline)}
+.gc-row:last-child{border-bottom:0}
+.gc-lab{position:sticky;left:0;z-index:3;background:var(--gbg);padding:8px 14px;border-right:1px solid var(--gline);display:flex;flex-direction:column;justify-content:center;font-size:13.5px;line-height:1.3;color:var(--gink);text-decoration:none;min-height:40px}
+.gc-lab small{color:var(--gmute);font-size:11.5px;font-weight:400}
+button.gc-lab{border:0;border-right:1px solid var(--gline);text-align:left;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;width:100%}
+button.gc-lab:hover,a.gc-lab:hover{background:#f6f7f9}
+.gc-lab .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:0}
+.gc-track{position:relative;min-height:40px}
+.gc-head .gc-lab{font-weight:700;background:#f6f7f9}
+.gc-head .gc-track{background:#f6f7f9}
+.gc-months,.gc-weeks{position:relative;height:26px}
+.gc-months span{position:absolute;top:0;height:26px;line-height:26px;padding-left:7px;font-weight:700;font-size:13px;border-left:1.5px solid #9ca3af;white-space:nowrap}
+.gc-weeks span{position:absolute;top:0;font-size:11px;color:var(--gmute);transform:translateX(-50%);line-height:24px}
+.gc-grid{position:absolute;inset:0;pointer-events:none}
+.gc-brk{position:absolute;top:0;bottom:0;background:#eef0f3}
+.gc-today{position:absolute;top:0;bottom:0;width:2px;background:#d42020;z-index:2;pointer-events:none}
+.gc-bar{position:absolute;top:50%;height:18px;margin-top:-9px;border-radius:4px;overflow:hidden;display:block;z-index:1;min-width:6px}
+.gc-bar u{display:block;height:100%;background:rgb(0 0 0 / .32)}
+.gc-bar.late{box-shadow:0 0 0 2px #d42020}
+.gc-bar.done{opacity:.55}
+.gc-dia{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;background:#000;transform:rotate(45deg);z-index:1;display:block}
+.gc-dlab{position:absolute;top:50%;transform:translateY(-50%);line-height:1;font-size:11.5px;font-weight:700;color:var(--gink);white-space:nowrap;margin-left:13px;z-index:1}
+.gc-dlab.up,.gc-dlab.down{margin-left:0;transform:translate(-50%,-210%)}
+.gc-dlab.down{transform:translate(-50%,110%)}
+.gc-ms .gc-track{min-height:60px}
+.gc-task .gc-lab{font-weight:400;padding-left:32px;min-height:34px;font-size:12.5px}
+.gc-task .gc-lab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-task .gc-track{min-height:34px}
+.gc-task .gc-bar{height:14px;margin-top:-7px}
+.gc-bar:focus-visible,.gc-dia:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+.gc-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:24px}
+.gc-tools h2{margin:0}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--blue))}
 .namebox input{width:14rem}
@@ -143,9 +155,9 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
     <div class="count" id="count"></div>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
-  <h2 style="margin:24px 0 0">Gantt Chart</h2>
-  <div class="scroll"><div class="gantt" id="gantt" aria-label="Task schedule by week"></div></div>
-  <div class="legend"><span>Bars show date ranges</span><span>Black diamonds mark milestones</span><span>Dots mark tasks with only a due date</span><span>Expand a role to see tasks</span></div>
+  <div class="gc-tools"><h2>Gantt Chart</h2><button type="button" class="btn small" id="gc-all">Expand all</button></div>
+  <div class="gc"><div class="gc-in" id="gantt" aria-label="Gantt chart of tasks by role"></div></div>
+  <div class="legend"><span>Each bar: the tasks due that week, darker part = done</span><span>Red outline: overdue</span><span>&#9670; Team goal</span><span>Red line: today</span><span>Click a role to see its tasks</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -254,54 +266,67 @@ function renderHead(){
   `<div><b>${pct(S.tasks)}%</b><span>team checklist done</span></div>`+(late?`<div><b style="color:var(--red)">${late}</b><span>overdue tasks</span></div>`:'');
 }
 const expandedRoles=new Set();
+const taskStart=t=>t.start||(t.due?isoDay(new Date(pd(t.due).getTime()-4*DAY)):'');
 function renderGantt(){
  const g=document.getElementById('gantt');
  const dated=S.tasks.filter(t=>t.due);
- const dates=[...dated.flatMap(t=>[t.start||t.due,t.due]),...S.milestones.filter(m=>m.date).map(m=>m.date)].sort();
- if(!dates.length){g.innerHTML='<p>No scheduled dates yet. Add dates in the task checklists.</p>';return}
- const first=pd(dates[0]),last=pd(dates.at(-1));
+ if(!dated.length){g.innerHTML='<p style="padding:16px">No scheduled dates yet. Add due dates to tasks and they appear here.</p>';return}
+ const ds=[...dated.map(t=>t.due),...S.milestones.filter(m=>m.date).map(m=>m.date)].sort();
+ const first=pd(ds[0]),last=pd(ds.at(-1));
  const begin=new Date(first.getFullYear(),first.getMonth(),1),end=new Date(last.getFullYear(),last.getMonth()+1,1);
  const utc=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
- const days=(utc(end)-utc(begin))/DAY;
- const at=date=>100*(utc(pd(date))-utc(begin))/DAY/days;
- const width=(a,b)=>100*((utc(pd(b))-utc(pd(a)))/DAY+1)/days;
- const groups=S.people.map(p=>({id:p.id,label:p.role||p.name||p.slot,color:color(p),href:'#p-'+p.id,tasks:S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal')}));
- const unassigned=S.tasks.filter(t=>!t.personId&&t.type!=='goal');
- if(unassigned.length)groups.push({id:'unassigned',label:'Unassigned',color:'violet',href:'#goals',tasks:unassigned});
- g.style.gridTemplateColumns='220px minmax(720px,1fr)';
+ const span=(utc(end)-utc(begin))/DAY;
+ const pos=s=>Math.max(0,100*(utc(pd(s))-utc(begin))/DAY/span);
+ const clamp=s=>s<isoDay(begin)?isoDay(begin):s;
+ const wid=(a,b)=>Math.max(100*((utc(pd(b))-utc(pd(a)))/DAY+1)/span,0.6);
+ // background: week lines, breaks, today
+ let weeks='',gridLines='';
+ const mon=new Date(begin);mon.setDate(mon.getDate()+((8-mon.getDay())%7));
+ for(let d=new Date(mon);d<end;d.setDate(d.getDate()+7)){const x=pos(isoDay(d));weeks+=`<span style="left:${x}%">${d.getDate()}</span>`;gridLines+=`<i style="position:absolute;top:0;bottom:0;left:${x}%;width:1px;background:var(--gline)"></i>`}
  let months='';
- for(let d=new Date(begin);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
-  const next=new Date(d.getFullYear(),d.getMonth()+1,1);
-  months+=`<span style="left:${100*(utc(d)-utc(begin))/DAY/days}%;width:${100*(utc(next)-utc(d))/DAY/days}%">${esc(d.toLocaleDateString('en-US',{month:'short',year:'numeric'}))}</span>`;
- }
- const grid=`background-size:${700/days}% 100%`;
- const timeline=(content)=>`<div class="date-track" style="${grid}">${content}</div>`;
- const bar=(a,b,col,title,href,summary=false)=>`<a class="date-bar ${summary?'summary-span':''}" href="${href}" style="left:${at(a)}%;width:${width(a,b)}%;background:var(--${col})" title="${esc(title)}" aria-label="${esc(title)}"></a>`;
- const dot=(date,title,href,milestone=true)=>`<a class="date-point ${milestone?'diamond':'deadline'}" href="${href}" style="left:${at(date)}%" title="${esc(title)}" aria-label="${esc(title)}"></a>`;
- let h='<div class="gh" style="text-align:left;left:0;z-index:4">Role / task</div><div class="gh month-scale">'+months+'</div>';
- groups.forEach(group=>{
-  const tasks=group.tasks.filter(t=>t.due).sort(byDue),starts=tasks.map(t=>t.start||t.due).sort();
-  const open=expandedRoles.has(group.id);
-  h+=`<button class="role-toggle" data-role="${esc(group.id)}" aria-expanded="${open}"><span>${open?'&#9662;':'&#9656;'} ${esc(group.label)}</span><small>${group.tasks.length} tasks</small></button>`;
-  const content=tasks.length?bar(starts[0],tasks.at(-1).due,group.color,group.label+' schedule span',group.href,true):'';
-  h+=timeline(content);
-  if(open)group.tasks.sort(byDue).forEach(t=>{
-   h+=`<a class="gantt-task-label" href="${group.href}" title="${esc(t.title)}">${esc(t.title)}</a>`;
-   const title=t.title+(t.due?' | '+(t.start?t.start+' to ':'Due ')+t.due:' | Unscheduled');
-   h+=timeline(t.due?(t.start?bar(t.start,t.due,group.color,title,group.href):dot(t.due,title,group.href,false)):'<small class="unscheduled">Unscheduled</small>');
+ for(let d=new Date(begin);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const x=pos(isoDay(d));months+=`<span style="left:${x}%">${esc(d.toLocaleDateString('en-US',{month:'short',year:'numeric'}))}</span>`;gridLines+=`<i style="position:absolute;top:0;bottom:0;left:${x}%;width:1.5px;background:#c7cbd1"></i>`}
+ const breaks=S.milestones.filter(m=>m.kind==='Break'&&m.date).map(m=>`<i class="gc-brk" title="${esc(m.title)}" style="left:${pos(m.date)}%;width:${wid(m.date,isoDay(new Date(pd(m.date).getTime()+4*DAY)))}%"></i>`).join('');
+ const t0=isoDay(today()),todayLine=t0>=isoDay(begin)&&t0<isoDay(end)?`<i class="gc-today" style="left:${pos(t0)}%" title="Today"></i>`:'';
+ const track=(inner,cls='')=>`<div class="gc-track ${cls}"><div class="gc-grid">${breaks}${gridLines}</div>${todayLine}${inner}</div>`;
+ const bar=(a,b,col,title,href,{pctDone=0,late=false,done=false}={})=>`<a class="gc-bar ${late?'late':''} ${done?'done':''}" href="${href}" style="left:${pos(a)}%;width:${wid(clamp(a),b)}%;background:var(--${col})" title="${esc(title)}" aria-label="${esc(title)}"><u style="width:${pctDone}%"></u></a>`;
+  const dia=(d,label,title,href,place='')=>{const x=pos(d);return `<a class="gc-dia" href="${href}" style="left:${x}%" title="${esc(title)}" aria-label="${esc(title)}"></a>${label?`<span class="gc-dlab ${place}" style="left:${x}%">${esc(label)}</span>`:''}`};
+ let h=`<div class="gc-row gc-head"><div class="gc-lab">Task</div><div class="gc-track" style="min-height:0"><div class="gc-months">${months}</div><div class="gc-weeks">${weeks}</div></div></div>`;
+ // milestones row: one diamond per goal date, labelled with the goal name
+ const byDate=new Map();
+ S.tasks.filter(t=>t.type==='goal'&&t.due).forEach(t=>{const l=byDate.get(t.due)||[];l.push(t);byDate.set(t.due,l)});
+ const items=[...[...byDate].map(([d,ts])=>{const name=[...new Set(ts.map(t=>(t.title.split(':')[0]||'Goal').trim()))][0];return [d,name,`${name}, ${dayFmt(pd(d))}: ${frac(ts)} done`,'#goals']}),
+  ...S.milestones.filter(m=>m.kind!=='Break'&&m.date).map(m=>[m.date,m.title,`${m.title}, ${dayFmt(pd(m.date))}`,'#calendar'])].sort((a,b)=>a[0].localeCompare(b[0]));
+ // close neighbours: centre one label above and the other below so they never collide
+ const place=items.map(()=>'');
+ for(let i=1;i<items.length;i++)if(pos(items[i][0])-pos(items[i-1][0])<7&&!place[i-1]){place[i-1]='up';place[i]='down'}
+ const ms=items.map((it,i)=>dia(...it,place[i])).join('');
+ h+=`<div class="gc-row gc-ms"><a class="gc-lab" href="#goals"><span><b>Milestones</b></span><small>team goals and course dates</small></a>${track(ms)}</div>`;
+ // one row per role; expands to one row per task
+ const groups=S.people.map(p=>({id:p.id,label:p.role||p.slot,col:color(p),href:'#p-'+p.id,tasks:S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal'&&t.due)}));
+ const loose=S.tasks.filter(t=>!t.personId&&t.type!=='goal'&&t.due);
+ if(loose.length)groups.push({id:'unassigned',label:'Unassigned',col:'violet',href:'#goals',tasks:loose});
+ groups.forEach(gp=>{
+  const isOpen=expandedRoles.has(gp.id),ts=gp.tasks.sort(byDue);
+  const byWeek=new Map();ts.forEach(t=>{const k=t.week||taskStart(t);const l=byWeek.get(k)||[];l.push(t);byWeek.set(k,l)});
+  const segs=[...byWeek].map(([k,wt])=>{const a=wt.map(taskStart).sort()[0],z=wt.map(t=>t.due).sort().at(-1);return bar(a,z,gp.col,`${gp.label}, ${k}: ${frac(wt)} done`,gp.href,{pctDone:pct(wt),late:wt.some(overdue)})}).join('');
+  h+=`<div class="gc-row"><button type="button" class="gc-lab" data-role="${esc(gp.id)}" aria-expanded="${isOpen}"><span><span class="sw" style="background:var(--${gp.col})"></span>${isOpen?'&#9662;':'&#9656;'} ${esc(gp.label)}</span><small>${plural(ts.length,'task')} · ${pct(ts)}% done</small></button>${track(segs)}</div>`;
+  if(isOpen)ts.forEach(t=>{
+   const tip=`${t.title} | ${fmt(pd(taskStart(t)))} to ${fmt(pd(t.due))}${t.done?' | done':''}`;
+   h+=`<div class="gc-row gc-task"><a class="gc-lab" href="${gp.href}" title="${esc(t.title)}"><span>${esc(t.title)}</span></a>${track(bar(taskStart(t),t.due,gp.col,tip,gp.href,{pctDone:t.done?100:0,late:overdue(t),done:t.done}))}</div>`;
   });
  });
- const goals=S.tasks.filter(t=>t.type==='goal'&&t.due);
- const byDate=new Map();
- goals.forEach(t=>{const list=byDate.get(t.due)||[];list.push(t.title);byDate.set(t.due,list)});
- h+='<a class="lane tasklane" href="#goals"><span>Milestones</span></a>'+timeline([...byDate].map(([d,titles])=>dot(d,titles.join('; '),'#goals')).join('')+S.milestones.filter(m=>m.kind!=='Break'&&m.date).map(m=>dot(m.date,m.title,'#calendar')).join(''));
  g.innerHTML=h;
+ const all=document.getElementById('gc-all');if(all)all.textContent=groups.every(x=>expandedRoles.has(x.id))?'Collapse all':'Expand all';
 }
 document.getElementById('gantt').addEventListener('click',e=>{
  const button=e.target.closest('[data-role]');if(!button)return;
  const id=button.dataset.role;
  expandedRoles.has(id)?expandedRoles.delete(id):expandedRoles.add(id);
- renderGantt();
+ renderGantt();document.querySelector(`[data-role="${CSS.escape(id)}"]`)?.focus();
+});
+document.getElementById('gc-all').addEventListener('click',()=>{
+ const ids=[...S.people.map(p=>p.id),'unassigned'],allOpen=S.people.every(p=>expandedRoles.has(p.id));
+ ids.forEach(id=>allOpen?expandedRoles.delete(id):expandedRoles.add(id));renderGantt();
 });
 const TABS=()=>[...S.people.map(p=>'p-'+p.id),'goals','issues','drafts','calendar'];
 function renderTabs(){
