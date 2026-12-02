@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -81,11 +81,6 @@ input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));col
 .gantt a.blk s u{display:block;height:100%;background:#fff}
 .gantt a.blk.amber s{background:rgb(0 0 0 / .2)}.gantt a.blk.amber s u{background:#1a1300}
 .gantt a.blk.late{outline:3px solid var(--red);outline-offset:-3px}
-.gantt .phase{font-weight:700;font-size:12.5px;color:var(--bg);background:var(--ink);border:none!important;margin:3px;border-radius:6px;text-align:center;display:flex;align-items:center;justify-content:center;z-index:1}
-.gantt .phase.l1{background:color-mix(in srgb,var(--ink) 72%,var(--bg))}
-.gantt .phase.l2{background:color-mix(in srgb,var(--ink) 50%,var(--bg))}
-.gantt .phase.l3{background:color-mix(in srgb,var(--ink) 32%,var(--bg));color:var(--ink)}
-.gantt .phase.pdr{background:var(--pink);color:#fff}
 .gantt a.goal{border:none!important;text-align:center;font-weight:700;font-size:12px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:1}
 .gantt a.goal b{display:inline-block;width:11px;height:11px;background:var(--ink);transform:rotate(45deg);margin-bottom:3px}
 .gantt a.goal small{color:var(--mute);font-weight:500}
@@ -171,7 +166,7 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
   <h2 style="margin:24px 0 0">Gantt Chart</h2>
   <div class="scroll"><div class="gantt" id="gantt" aria-label="Who works on what, week by week"></div></div>
-  <div class="legend"><span>Team goals: whole team checks together</span><span>Darker phase = heavier weeks</span><span>Bar line = share of tasks done</span><span>Red outline: overdue</span><span>Pick a role to open its checklist</span></div>
+  <div class="legend"><span>Team goals: whole team checks together</span><span>Bar line = share of tasks done</span><span>Red outline: overdue</span><span>Pick a role to open its checklist</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -280,8 +275,8 @@ function renderHead(){
   `<div><b>${pct(S.tasks)}%</b><span>team checklist done</span></div>`+(late?`<div><b style="color:var(--red)">${late}</b><span>overdue tasks</span></div>`:'');
 }
 // Lane chart, same idea as the original tracker: one lane per role, one named block per piece of work.
-// Everything comes from Notion: columns from the Week options, block names from each task's Block,
-// phases and breaks from Course Calendar (Kind = Phase / Break), goals from tasks of type goal.
+// Everything comes from Notion: columns from the Week options, bar labels from task titles,
+// breaks from Course Calendar (Kind = Break), goals from tasks of type goal.
 function renderGantt(){
  const g=document.getElementById('gantt'),cols=columns(),nc=nowCol(cols);
  if(!cols.length){g.innerHTML='<p style="padding:14px">No weeks with tasks yet.</p>';return}
@@ -292,14 +287,7 @@ function renderGantt(){
  const inCol=(d,i)=>{const c=cols[i];if(!c.start)return false;const prev=cols.slice(0,i).filter(x=>x.end).pop();return d<=c.end&&(!prev||d>prev.end)};
  const colOf=d=>{for(let i=0;i<cols.length;i++)if(inCol(d,i))return i;return d>(cols.at(-1).end||'')?cols.length-1:0};
  let row=1,h=`<div class="gh" style="grid-column:1;grid-row:1;text-align:left">Week</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}" style="grid-column:${i+2};grid-row:1">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
- // phase row
- const phases=S.milestones.filter(m=>m.kind==='Phase'&&m.date).sort((a,b)=>a.date.localeCompare(b.date));
- if(phases.length){row++;
-  h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Phase</div>`+cells(row);
-  let heavy=0;phases.forEach(m=>{const a=colOf(m.date),z=colOf(m.end||m.date);const pdr=/^pdr$/i.test(m.title.trim());const shade=pdr?'pdr':['','l1','l2','l3'][Math.min(heavy++,3)];
-   h+=`<div class="phase ${shade}" style="grid-column:${a+2}/${z+3};grid-row:${row}" title="${esc(m.title)}: ${esc(fmt(pd(m.date)))}${m.end?' to '+esc(fmt(pd(m.end))):''}">${esc(m.title)}</div>`});
- }
- // one lane per role, consecutive weeks with the same Block become one bar
+ // one lane per role, one bar per week labeled with that week's Notion task titles
  S.people.forEach(p=>{row++;
   const col=color(p),mine=S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal'),c0=cols[nc],cw=c0?mine.filter(t=>t.week===c0.key):[];
   h+=`<a class="lane" href="#p-${p.id}" style="grid-column:1;grid-row:${row}"><span>${esc(p.role||p.slot)}</span><i><u style="width:${pct(mine)}%;background:var(--${col})"></u></i><span class="nm">${c0?esc(c0.label)+': '+(cw.length?pct(cw)+'%':'no tasks')+' · ':''}all ${pct(mine)}%</span></a>`+cells(row);
@@ -307,12 +295,10 @@ function renderGantt(){
   cols.forEach((c,i)=>{
    if(c.brk)return;
    const ts=mine.filter(t=>t.week===c.key);if(!ts.length)return;
-   const counts={};ts.forEach(t=>{const k=(t.block||'').trim();if(k)counts[k]=(counts[k]||0)+1});
-   const label=Object.keys(counts).sort((x,y)=>counts[y]-counts[x])[0]||plural(ts.length,'task');
-   const last=runs.at(-1),gapOk=last&&cols.slice(last.z+1,i).every(x=>x.brk);
-   if(last&&last.label===label&&gapOk){last.z=i;last.tasks.push(...ts)}else runs.push({a:i,z:i,label,tasks:[...ts]});
+   const label=ts[0].title+(ts.length>1?` +${ts.length-1}`:'');
+   runs.push({a:i,z:i,label,tasks:[...ts]});
   });
-  runs.forEach(r=>{const tip=`${r.label}: ${frac(r.tasks)} tasks done${r.tasks.some(overdue)?', some overdue':''}`;
+  runs.forEach(r=>{const tip=`${r.tasks.map(t=>t.title).join('\n')}\n${frac(r.tasks)} tasks done${r.tasks.some(overdue)?', some overdue':''}`;
    h+=`<a class="blk ${col} ${r.tasks.some(overdue)?'late':''}" href="#p-${p.id}" style="grid-column:${r.a+2}/${r.z+3};grid-row:${row};background:var(--${col})" title="${esc(tip)}" aria-label="${esc((p.role||p.slot)+', '+tip)}">${esc(r.label)}<s><u style="width:${pct(r.tasks)}%"></u></s></a>`});
  });
  // goals row
