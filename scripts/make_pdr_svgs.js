@@ -71,23 +71,25 @@ const text = (t, x, y, size, opt = {}) =>
   const b = [];
   const day = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
   const T0 = day('2026-12-01'), T1 = day('2027-04-26');
-  const X0 = 3.7, X1 = 12.95, ROW = 0.36, Y0 = 1.55;
+  const X0 = 4.1, X1 = 12.95, ROW = 0.32, Y0 = 1.55;
   const xAt = s => X0 + (day(s) - T0) / (T1 - T0) * (X1 - X0);
   const rows = [
     ['Review and planning', '2026-12-07', '2026-12-18', '#F39C12'],
+    ['Dashboard on simulated data', '2027-01-04', '2027-02-05', '#E040C8'],
     ['Component selection and ordering', '2027-01-11', '2027-01-22', '#F4D03F'],
+    ['Milestone 1: Parts ordered', '2027-01-22', null, '#374151'],
     ['Radar and switch bench tests', '2027-01-25', '2027-02-05', '#2ECC71'],
-    ['Detection and warning logic', '2027-02-01', '2027-02-12', '#8E44AD'],
-    ['Breadboard alerts working', '2027-02-12', null, '#374151'],
-    ['PCB design and review', '2027-02-15', '2027-02-19', '#1ABC9C'],
-    ['PCB fabrication and delivery', '2027-02-22', '2027-03-12', '#E84A76'],
-    ['Dashboard and labeled test logs', '2027-02-01', '2027-03-26', '#E040C8'],
-    ['PCB assembly and bring-up', '2027-03-15', '2027-03-19', '#E84A76'],
-    ['Full-system testing and fixes', '2027-03-22', '2027-04-02', '#3B82F6'],
-    ['Baseline system validated', '2027-04-02', null, '#374151'],
-    ['TinyML feasibility from logs', '2027-04-05', '2027-04-09', '#8E44AD'],
-    ['Report and demo rehearsal', '2027-04-05', '2027-04-15', '#64748B'],
-    ['Final demo (tentative)', '2027-04-16', null, '#374151'],
+    ['Detection and warning logic', '2027-01-25', '2027-02-19', '#8E44AD'],
+    ['Milestone 2: Breadboard alerts working', '2027-02-12', null, '#374151'],
+    ['PCB design and review', '2027-02-01', '2027-02-19', '#1ABC9C'],
+    ['Milestone 3: PCB ordered', '2027-02-19', null, '#374151'],
+    ['Dashboard on live data, test logs', '2027-02-08', '2027-03-05', '#E040C8'],
+    ['Full-system testing (breadboard, then PCB)', '2027-02-22', '2027-04-02', '#3B82F6'],
+    ['Milestone 4: Feature freeze, full demo', '2027-03-05', null, '#374151'],
+    ['PCB fabrication, assembly, bring-up', '2027-02-22', '2027-03-26', '#E84A76'],
+    ['TinyML feasibility from logs', '2027-03-08', '2027-03-26', '#8E44AD'],
+    ['Report and demo rehearsal', '2027-03-29', '2027-04-15', '#64748B'],
+    ['Milestone 5: Final demo', '2027-04-16', null, '#374151'],
   ];
   const H = rows.length * ROW;
   b.push(text('Gantt Chart Timeline', 0.5, 0.75, 56, { bold: true, color: '#1F2937' }));
@@ -95,6 +97,8 @@ const text = (t, x, y, size, opt = {}) =>
     b.push(`<rect x="${px(xAt(a))}" y="${px(Y0)}" width="${px(xAt(z) - xAt(a))}" height="${px(H)}" fill="#EEF0F3"/>`);
     b.push(text(name, (xAt(a) + xAt(z)) / 2, Y0 + H + 0.25, 18, { color: '#6B7280', anchor: 'middle' }));
   };
+  shade('2026-12-19', '2027-01-17', 'Winter break');
+  shade('2027-03-15', '2027-03-20', 'Spring break');
   for (let t = day('2026-12-07'); t < T1; t += 7) {
     const x = X0 + (t - T0) / (T1 - T0) * (X1 - X0);
     b.push(`<line x1="${px(x)}" y1="${px(Y0)}" x2="${px(x)}" y2="${px(Y0 + H)}" stroke="#E5E7EB" stroke-width="1.5"/>`);
