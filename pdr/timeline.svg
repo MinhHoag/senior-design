@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif">
+<defs>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/></marker>
+</defs>
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="72" y="108" font-size="56" fill="#1F2937" font-weight="700" text-anchor="start">Gantt Chart Timeline</text>
+<line x1="587.5" y1="223.2" x2="587.5" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="587.5" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">7</text>
+<line x1="651.4" y1="223.2" x2="651.4" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="651.4" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">14</text>
+<line x1="715.3" y1="223.2" x2="715.3" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="715.3" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">21</text>
+<line x1="779.1" y1="223.2" x2="779.1" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="779.1" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">28</text>
+<line x1="843" y1="223.2" x2="843" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="843" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">4</text>
+<line x1="906.9" y1="223.2" x2="906.9" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="906.9" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">11</text>
+<line x1="970.7" y1="223.2" x2="970.7" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="970.7" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">18</text>
+<line x1="1034.6" y1="223.2" x2="1034.6" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1034.6" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">25</text>
+<line x1="1098.4" y1="223.2" x2="1098.4" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<line x1="1162.3" y1="223.2" x2="1162.3" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1162.3" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">8</text>
+<line x1="1226.2" y1="223.2" x2="1226.2" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1226.2" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">15</text>
+<line x1="1290" y1="223.2" x2="1290" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1290" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">22</text>
+<line x1="1353.9" y1="223.2" x2="1353.9" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<line x1="1417.8" y1="223.2" x2="1417.8" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1417.8" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">8</text>
+<line x1="1481.6" y1="223.2" x2="1481.6" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1481.6" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">15</text>
+<line x1="1545.5" y1="223.2" x2="1545.5" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1545.5" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">22</text>
+<line x1="1609.3" y1="223.2" x2="1609.3" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1609.3" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">29</text>
+<line x1="1673.2" y1="223.2" x2="1673.2" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1673.2" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">5</text>
+<line x1="1737.1" y1="223.2" x2="1737.1" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1737.1" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">12</text>
+<line x1="1800.9" y1="223.2" x2="1800.9" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="1800.9" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">19</text>
+<line x1="532.8" y1="136.8" x2="532.8" y2="949" stroke="#9CA3AF" stroke-width="2"/>
+<text x="540" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Dec 2026</text>
+<line x1="815.6" y1="136.8" x2="815.6" y2="949" stroke="#9CA3AF" stroke-width="2"/>
+<text x="822.8" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Jan 2027</text>
+<line x1="1098.4" y1="136.8" x2="1098.4" y2="949" stroke="#9CA3AF" stroke-width="2"/>
+<text x="1105.6" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Feb 2027</text>
+<line x1="1353.9" y1="136.8" x2="1353.9" y2="949" stroke="#9CA3AF" stroke-width="2"/>
+<text x="1361.1" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Mar 2027</text>
+<line x1="1636.7" y1="136.8" x2="1636.7" y2="949" stroke="#9CA3AF" stroke-width="2"/>
+<text x="1643.9" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Apr 2027</text>
+<text x="72" y="205.9" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Task</text>
+<line x1="72" y1="275" x2="1864.8" y2="275" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="258.5" font-size="20" fill="#111827" text-anchor="start">Review and planning</text>
+<rect x="587.5" y="234.7" width="100.4" height="28.8" rx="6" fill="#F39C12"/>
+<line x1="72" y1="326.9" x2="1864.8" y2="326.9" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="310.3" font-size="20" fill="#111827" text-anchor="start">Component selection and ordering</text>
+<rect x="906.9" y="286.6" width="100.4" height="28.8" rx="6" fill="#F4D03F"/>
+<line x1="72" y1="378.7" x2="1864.8" y2="378.7" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="362.1" font-size="20" fill="#111827" text-anchor="start">Radar and switch bench tests</text>
+<rect x="1034.6" y="338.4" width="100.4" height="28.8" rx="6" fill="#2ECC71"/>
+<line x1="72" y1="430.6" x2="1864.8" y2="430.6" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="414" font-size="20" fill="#111827" text-anchor="start">Detection and warning logic</text>
+<rect x="1098.4" y="390.2" width="100.4" height="28.8" rx="6" fill="#8E44AD"/>
+<line x1="72" y1="482.4" x2="1864.8" y2="482.4" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="465.8" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Breadboard alerts working</text>
+<path d="M1198.8,440.5 L1214.8,456.5 L1198.8,472.5 L1182.8,456.5 z" fill="#374151"/>
+<line x1="72" y1="534.2" x2="1864.8" y2="534.2" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="517.7" font-size="20" fill="#111827" text-anchor="start">PCB design and review</text>
+<rect x="1226.2" y="493.9" width="36.5" height="28.8" rx="6" fill="#1ABC9C"/>
+<line x1="72" y1="586.1" x2="1864.8" y2="586.1" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="569.5" font-size="20" fill="#111827" text-anchor="start">PCB fabrication and delivery</text>
+<rect x="1290" y="545.8" width="164.2" height="28.8" rx="6" fill="#E84A76"/>
+<line x1="72" y1="637.9" x2="1864.8" y2="637.9" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="621.3" font-size="20" fill="#111827" text-anchor="start">Dashboard and labeled test logs</text>
+<rect x="1098.4" y="597.6" width="483.5" height="28.8" rx="6" fill="#E040C8"/>
+<line x1="72" y1="689.8" x2="1864.8" y2="689.8" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="673.2" font-size="20" fill="#111827" text-anchor="start">PCB assembly and bring-up</text>
+<rect x="1481.6" y="649.4" width="36.5" height="28.8" rx="6" fill="#E84A76"/>
+<line x1="72" y1="741.6" x2="1864.8" y2="741.6" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="725" font-size="20" fill="#111827" text-anchor="start">Full-system testing and fixes</text>
+<rect x="1545.5" y="701.3" width="100.4" height="28.8" rx="6" fill="#3B82F6"/>
+<line x1="72" y1="793.4" x2="1864.8" y2="793.4" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="776.9" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Baseline system validated</text>
+<path d="M1645.8,751.5 L1661.8,767.5 L1645.8,783.5 L1629.8,767.5 z" fill="#374151"/>
+<line x1="72" y1="845.3" x2="1864.8" y2="845.3" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="828.7" font-size="20" fill="#111827" text-anchor="start">TinyML feasibility from logs</text>
+<rect x="1673.2" y="805" width="36.5" height="28.8" rx="6" fill="#8E44AD"/>
+<line x1="72" y1="897.1" x2="1864.8" y2="897.1" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="880.5" font-size="20" fill="#111827" text-anchor="start">Report and demo rehearsal</text>
+<rect x="1673.2" y="856.8" width="91.2" height="28.8" rx="6" fill="#64748B"/>
+<line x1="72" y1="949" x2="1864.8" y2="949" stroke="#E5E7EB" stroke-width="1.5"/>
+<text x="72" y="932.4" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Final demo (tentative)</text>
+<path d="M1773.6,907 L1789.6,923 L1773.6,939 L1757.6,923 z" fill="#374151"/>
+<text x="72" y="1036.8" font-size="19" fill="#6B7280" font-style="italic" text-anchor="start">Rough plan. Dates will move once the official course calendar is in.</text>
+</svg>

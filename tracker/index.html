@@ -262,10 +262,16 @@ function taskItem(t){
  const st=status(t),isOpen=open.has(t.id);
  return `<li class="task ${t.done?'done':''}"><label><input type="checkbox" data-fk="cb-${t.id}" data-act="done" data-id="${t.id}" ${t.done?'checked':''}><span class="t">${esc(t.title)}</span></label>
  <div class="meta"><span class="chip ${st.k}">${esc(st.txt)}</span>${t.notes?`<span>Note: ${esc(short(t.notes))}</span>`:''}
-  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Notes, proof, date'}</button>
+  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Edit task'}</button>
   ${t.url?`<a class="linkbtn" href="${esc(t.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>
  ${t.proof.length?`<div class="proofs">${t.proof.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="Proof: ${esc(f.name)}">`:esc(short(f.name))}</a>`).join('')}</div>`:''}
  ${isOpen?`<div class="edit">
+   <label class="fld">Task name<input type="text" required maxlength="200" data-fk="title-${t.id}" data-id="${t.id}" data-act="task-field" data-field="title" value="${esc(t.title)}"></label>
+   <div class="grid2">
+   <label class="fld">Assigned to<select data-fk="person-${t.id}" data-id="${t.id}" data-act="task-field" data-field="personId">${opt('','Unassigned',t.personId)}${S.people.map(p=>opt(p.id,p.name||p.slot,t.personId)).join('')}</select></label>
+   <label class="fld">Week<select data-fk="week-${t.id}" data-id="${t.id}" data-act="task-field" data-field="week">${[...new Set(['',...S.weeks,t.week])].map(w=>opt(w,w||'No week',t.week)).join('')}</select></label>
+   <label class="fld">Kind<select data-fk="type-${t.id}" data-id="${t.id}" data-act="task-field" data-field="type">${[...new Set(['task','sign-off','goal',t.type])].filter(Boolean).map(k=>opt(k,k,t.type)).join('')}</select></label>
+   </div>
    <label class="fld">Note (blockers, links, results)<textarea data-fk="nt-${t.id}" data-id="${t.id}" data-act="notes">${esc(t.notes)}</textarea><small>Saves when you click outside the box</small></label>
    <div class="row"><label class="fld">Due date<input type="date" data-fk="du-${t.id}" data-act="due" data-id="${t.id}" value="${esc(t.due)}"></label>
    <label class="fld">Add proof (screenshot, photo, file up to 20 MB)<input type="file" data-fk="pf-${t.id}" data-act="proof" data-id="${t.id}" accept="image/*,.pdf,.csv,.txt,.zip"></label></div>
@@ -357,6 +363,13 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=toggle]')
 panel.addEventListener('change',e=>{
  const el=e.target,act=el.dataset.act,id=el.dataset.id;if(!act)return;
  const t=S.tasks.find(x=>x.id===id);
+ if(act==='task-field'){
+  const field=el.dataset.field;if(!t||!['title','personId','week','type'].includes(field))return;
+  const v=el.value.trim(),old=t[field];
+  if(field==='title'&&!v){el.value=old;setStatus('A task needs a name.','error');return}
+  if(v===old)return;
+  save(`task ${field}`,()=>t[field]=v,()=>t[field]=old,()=>api.send('PATCH',`/api/tasks/${id}`,{[field]:v}));
+ }
  if(act==='done'){const v=el.checked,old=t.done;save(`${v?'ticked':'unticked'} “${short(t.title)}”`,()=>t.done=v,()=>t.done=old,()=>api.send('PATCH',`/api/tasks/${id}`,{done:v}))}
  if(act==='notes'){const v=el.value.trim(),old=t.notes;if(v===old)return;save(`note on “${short(t.title)}”`,()=>t.notes=v,()=>t.notes=old,()=>api.send('PATCH',`/api/tasks/${id}`,{notes:v}))}
  if(act==='due'){const v=el.value,old=t.due;save(`due date of “${short(t.title)}”, now ${v?dayFmt(pd(v)):'none'}`,()=>t.due=v,()=>t.due=old,()=>api.send('PATCH',`/api/tasks/${id}`,{due:v||null}))}
