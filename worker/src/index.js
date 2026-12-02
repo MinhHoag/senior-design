@@ -80,7 +80,9 @@ async function state(env) {
       .sort((a, b) => a.slot.localeCompare(b.slot)),
     tasks: tasks.map((t) => ({
       id: id(t.id), url: t.url, title: text(t.properties.Task), personId: rel(t.properties.Person).map(id)[0] || '',
-      week: sel(t.properties.Week), type: sel(t.properties.Type) || 'task', due: date(t.properties['Due date']),
+      week: sel(t.properties.Week), type: sel(t.properties.Type) || 'task',
+      start: t.properties['Due date']?.date?.end ? date(t.properties['Due date']) : '',
+      due: t.properties['Due date']?.date?.end || date(t.properties['Due date']),
       done: !!t.properties.Done?.checkbox, notes: text(t.properties.Notes), proof: files(t.properties.Proof),
       edited: t.last_edited_time
     })),
@@ -104,7 +106,10 @@ function taskProps(b) {
   const props = {};
   if ('done' in b) props.Done = { checkbox: !!b.done };
   if ('notes' in b) props.Notes = { rich_text: rt(b.notes) };
-  if ('due' in b) props['Due date'] = b.due ? { date: { start: b.due } } : { date: null };
+  if ('due' in b || 'start' in b) {
+    if (b.start && (!b.due || b.start > b.due)) throw httpError(400, 'Start date must be on or before the due date');
+    props['Due date'] = { date: b.due ? { start: b.start || b.due, end: b.start ? b.due : null } : null };
+  }
   if ('title' in b) props.Task = { title: rt(b.title) };
   if ('week' in b) props.Week = b.week ? { select: { name: b.week } } : { select: null };
   if ('type' in b) props.Type = { select: { name: b.type || 'task' } };
@@ -112,6 +117,10 @@ function taskProps(b) {
   return props;
 }
 async function updateTask(env, taskId, b) {
+  if ('due' in b && !('start' in b)) {
+    const page = await notion(env, `/pages/${taskId}`);
+    b.start = b.due && page.properties['Due date']?.date?.end ? date(page.properties['Due date']) : '';
+  }
   await notion(env, `/pages/${taskId}`, { method: 'PATCH', body: JSON.stringify({ properties: taskProps(b) }) });
   return { ok: true };
 }
