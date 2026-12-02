@@ -73,23 +73,31 @@ const text = (t, x, y, size, opt = {}) =>
   const T0 = day('2026-12-01'), T1 = day('2027-04-26');
   const X0 = 4.1, X1 = 12.95, ROW = 0.32, Y0 = 1.55;
   const xAt = s => X0 + (day(s) - T0) / (T1 - T0) * (X1 - X0);
+  const ROLE = {
+    team: ['Whole team', '#64748B'],
+    radar: ['Radar sensing', '#3B82F6'],
+    detect: ['Detection & TinyML', '#8E44AD'],
+    fw: ['Firmware & integration', '#F59E0B'],
+    hw: ['Alerts, PCB & test rig', '#16A34A'],
+    dash: ['Dashboard & test tools', '#E040C8'],
+  };
   const rows = [
-    ['Review and planning', '2026-12-07', '2027-01-15', '#F39C12'],
-    ['Dashboard on simulated data', '2027-01-04', '2027-02-05', '#E040C8'],
-    ['Component selection and ordering', '2027-01-11', '2027-01-22', '#F4D03F'],
-    ['Milestone 1: Parts ordered', '2027-01-22', null, '#374151'],
-    ['Radar and switch bench tests', '2027-01-25', '2027-02-05', '#2ECC71'],
-    ['Detection and warning logic', '2027-01-25', '2027-02-19', '#8E44AD'],
-    ['Milestone 2: Breadboard alerts working', '2027-02-12', null, '#374151'],
-    ['PCB design and review', '2027-02-01', '2027-02-19', '#1ABC9C'],
-    ['Milestone 3: PCB ordered', '2027-02-19', null, '#374151'],
-    ['Dashboard on live data, test logs', '2027-02-08', '2027-03-05', '#E040C8'],
-    ['Full-system testing (breadboard, then PCB)', '2027-02-22', '2027-04-02', '#3B82F6'],
-    ['Milestone 4: Feature freeze, full demo', '2027-03-05', null, '#374151'],
-    ['PCB fabrication, assembly, bring-up', '2027-02-22', '2027-03-26', '#E84A76'],
-    ['TinyML feasibility from logs', '2027-03-08', '2027-03-26', '#8E44AD'],
-    ['Report and demo rehearsal', '2027-03-29', '2027-04-15', '#64748B'],
-    ['Milestone 5: Final demo', '2027-04-16', null, '#374151'],
+    ['Review and planning', '2026-12-07', '2027-01-15', 'team'],
+    ['Dashboard on simulated data', '2027-01-04', '2027-02-05', 'dash'],
+    ['Component selection and ordering', '2027-01-11', '2027-01-22', 'team'],
+    ['Milestone 1: Parts ordered', '2027-01-22', null, 'team'],
+    ['Radar and switch bench tests', '2027-01-25', '2027-02-05', 'radar'],
+    ['Detection and warning logic', '2027-01-25', '2027-02-19', 'detect'],
+    ['Milestone 2: Breadboard alerts working', '2027-02-12', null, 'team'],
+    ['PCB design and review', '2027-02-01', '2027-02-19', 'hw'],
+    ['Milestone 3: PCB ordered', '2027-02-19', null, 'team'],
+    ['Dashboard on live data, test logs', '2027-02-08', '2027-03-05', 'dash'],
+    ['Full-system testing (breadboard, then PCB)', '2027-02-22', '2027-04-02', 'fw'],
+    ['Milestone 4: Feature freeze, full demo', '2027-03-05', null, 'team'],
+    ['PCB fabrication, assembly, bring-up', '2027-02-22', '2027-03-26', 'hw'],
+    ['TinyML feasibility from logs', '2027-03-08', '2027-03-26', 'detect'],
+    ['Report and demo rehearsal', '2027-03-29', '2027-04-15', 'team'],
+    ['Milestone 5: Final demo', '2027-04-16', null, 'team'],
   ];
   const H = rows.length * ROW;
   b.push(text('Gantt Chart Timeline', 0.5, 0.75, 56, { bold: true, color: '#1F2937' }));
@@ -106,11 +114,18 @@ const text = (t, x, y, size, opt = {}) =>
   }
   [['Dec 2026', '2026-12-01'], ['Jan 2027', '2027-01-01'], ['Feb 2027', '2027-02-01'], ['Mar 2027', '2027-03-01'], ['Apr 2027', '2027-04-01']].forEach(([m, s]) => {
     const x = Math.max(X0, xAt(s));
-    b.push(`<line x1="${px(x)}" y1="${px(Y0 - 0.6)}" x2="${px(x)}" y2="${px(Y0 + H)}" stroke="#9CA3AF" stroke-width="2"/>`);
+    b.push(`<line x1="${px(x)}" y1="${px(Y0 - 0.48)}" x2="${px(x)}" y2="${px(Y0 + H)}" stroke="#9CA3AF" stroke-width="2"/>`);
     b.push(text(m, x + 0.05, Y0 - 0.38, 21, { bold: true }));
   });
+  // role key (top right)
+  Object.values(ROLE).forEach(([name, col], i) => {
+    const lx = 6.6 + (i % 3) * 2.15, ly = 0.28 + Math.floor(i / 3) * 0.32;
+    b.push(`<rect x="${px(lx)}" y="${px(ly)}" width="${px(0.32)}" height="${px(0.2)}" rx="4" fill="${col}"/>`);
+    b.push(text(name, lx + 0.42, ly + 0.17, 19, { color: '#374151' }));
+  });
   b.push(text('Task', 0.5, Y0 - 0.12, 22, { bold: true }));
-  rows.forEach(([name, a, z, col], i) => {
+  rows.forEach(([name, a, z, role], i) => {
+    const col = ROLE[role][1];
     const y = Y0 + i * ROW;
     b.push(`<line x1="${px(0.5)}" y1="${px(y + ROW)}" x2="${px(X1)}" y2="${px(y + ROW)}" stroke="#E5E7EB" stroke-width="1.5"/>`);
     b.push(text(name, 0.5, y + ROW * 0.68, 20, { bold: !z }));

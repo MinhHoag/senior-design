@@ -47,56 +47,68 @@
 <text x="1742.6" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">12</text>
 <line x1="1803.7" y1="223.2" x2="1803.7" y2="960.5" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="1803.7" y="208.8" font-size="16" fill="#6B7280" text-anchor="middle">19</text>
-<line x1="590.4" y1="136.8" x2="590.4" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="590.4" y1="154.1" x2="590.4" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
 <text x="597.6" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Dec 2026</text>
-<line x1="861" y1="136.8" x2="861" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="861" y1="154.1" x2="861" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
 <text x="868.2" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Jan 2027</text>
-<line x1="1131.6" y1="136.8" x2="1131.6" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="1131.6" y1="154.1" x2="1131.6" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
 <text x="1138.8" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Feb 2027</text>
-<line x1="1376" y1="136.8" x2="1376" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="1376" y1="154.1" x2="1376" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
 <text x="1383.2" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Mar 2027</text>
-<line x1="1646.6" y1="136.8" x2="1646.6" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
+<line x1="1646.6" y1="154.1" x2="1646.6" y2="960.5" stroke="#9CA3AF" stroke-width="2"/>
 <text x="1653.8" y="168.5" font-size="21" fill="#111827" font-weight="700" text-anchor="start">Apr 2027</text>
+<rect x="950.4" y="40.3" width="46.1" height="28.8" rx="4" fill="#64748B"/>
+<text x="1010.9" y="64.8" font-size="19" fill="#374151" text-anchor="start">Whole team</text>
+<rect x="1260" y="40.3" width="46.1" height="28.8" rx="4" fill="#3B82F6"/>
+<text x="1320.5" y="64.8" font-size="19" fill="#374151" text-anchor="start">Radar sensing</text>
+<rect x="1569.6" y="40.3" width="46.1" height="28.8" rx="4" fill="#8E44AD"/>
+<text x="1630.1" y="64.8" font-size="19" fill="#374151" text-anchor="start">Detection &amp; TinyML</text>
+<rect x="950.4" y="86.4" width="46.1" height="28.8" rx="4" fill="#F59E0B"/>
+<text x="1010.9" y="110.9" font-size="19" fill="#374151" text-anchor="start">Firmware &amp; integration</text>
+<rect x="1260" y="86.4" width="46.1" height="28.8" rx="4" fill="#16A34A"/>
+<text x="1320.5" y="110.9" font-size="19" fill="#374151" text-anchor="start">Alerts, PCB &amp; test rig</text>
+<rect x="1569.6" y="86.4" width="46.1" height="28.8" rx="4" fill="#E040C8"/>
+<text x="1630.1" y="110.9" font-size="19" fill="#374151" text-anchor="start">Dashboard &amp; test tools</text>
 <text x="72" y="205.9" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Task</text>
 <line x1="72" y1="269.3" x2="1864.8" y2="269.3" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="254.5" font-size="20" fill="#111827" text-anchor="start">Review and planning</text>
-<rect x="642.8" y="234.7" width="340.4" height="23" rx="6" fill="#F39C12"/>
+<rect x="642.8" y="234.7" width="340.4" height="23" rx="6" fill="#64748B"/>
 <line x1="72" y1="315.4" x2="1864.8" y2="315.4" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="300.6" font-size="20" fill="#111827" text-anchor="start">Dashboard on simulated data</text>
 <rect x="887.2" y="280.8" width="279.3" height="23" rx="6" fill="#E040C8"/>
 <line x1="72" y1="361.4" x2="1864.8" y2="361.4" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="346.7" font-size="20" fill="#111827" text-anchor="start">Component selection and ordering</text>
-<rect x="948.3" y="326.9" width="96" height="23" rx="6" fill="#F4D03F"/>
+<rect x="948.3" y="326.9" width="96" height="23" rx="6" fill="#64748B"/>
 <line x1="72" y1="407.5" x2="1864.8" y2="407.5" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="392.8" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Milestone 1: Parts ordered</text>
-<path d="M1044.3,368.5 L1060.3,384.5 L1044.3,400.5 L1028.3,384.5 z" fill="#374151"/>
+<path d="M1044.3,368.5 L1060.3,384.5 L1044.3,400.5 L1028.3,384.5 z" fill="#64748B"/>
 <line x1="72" y1="453.6" x2="1864.8" y2="453.6" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="438.9" font-size="20" fill="#111827" text-anchor="start">Radar and switch bench tests</text>
-<rect x="1070.5" y="419" width="96" height="23" rx="6" fill="#2ECC71"/>
+<rect x="1070.5" y="419" width="96" height="23" rx="6" fill="#3B82F6"/>
 <line x1="72" y1="499.7" x2="1864.8" y2="499.7" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="484.9" font-size="20" fill="#111827" text-anchor="start">Detection and warning logic</text>
 <rect x="1070.5" y="465.1" width="218.2" height="23" rx="6" fill="#8E44AD"/>
 <line x1="72" y1="545.8" x2="1864.8" y2="545.8" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="531" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Milestone 2: Breadboard alerts working</text>
-<path d="M1227.6,506.70000000000005 L1243.6,522.7 L1227.6,538.7 L1211.6,522.7 z" fill="#374151"/>
+<path d="M1227.6,506.70000000000005 L1243.6,522.7 L1227.6,538.7 L1211.6,522.7 z" fill="#64748B"/>
 <line x1="72" y1="591.8" x2="1864.8" y2="591.8" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="577.1" font-size="20" fill="#111827" text-anchor="start">PCB design and review</text>
-<rect x="1131.6" y="557.3" width="157.1" height="23" rx="6" fill="#1ABC9C"/>
+<rect x="1131.6" y="557.3" width="157.1" height="23" rx="6" fill="#16A34A"/>
 <line x1="72" y1="637.9" x2="1864.8" y2="637.9" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="623.2" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Milestone 3: PCB ordered</text>
-<path d="M1288.7,598.9 L1304.7,614.9 L1288.7,630.9 L1272.7,614.9 z" fill="#374151"/>
+<path d="M1288.7,598.9 L1304.7,614.9 L1288.7,630.9 L1272.7,614.9 z" fill="#64748B"/>
 <line x1="72" y1="684" x2="1864.8" y2="684" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="669.3" font-size="20" fill="#111827" text-anchor="start">Dashboard on live data, test logs</text>
 <rect x="1192.7" y="649.4" width="218.2" height="23" rx="6" fill="#E040C8"/>
 <line x1="72" y1="730.1" x2="1864.8" y2="730.1" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="715.3" font-size="20" fill="#111827" text-anchor="start">Full-system testing (breadboard, then PCB)</text>
-<rect x="1314.9" y="695.5" width="340.4" height="23" rx="6" fill="#3B82F6"/>
+<rect x="1314.9" y="695.5" width="340.4" height="23" rx="6" fill="#F59E0B"/>
 <line x1="72" y1="776.2" x2="1864.8" y2="776.2" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="761.4" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Milestone 4: Feature freeze, full demo</text>
-<path d="M1410.9,737.1 L1426.9,753.1 L1410.9,769.1 L1394.9,753.1 z" fill="#374151"/>
+<path d="M1410.9,737.1 L1426.9,753.1 L1410.9,769.1 L1394.9,753.1 z" fill="#64748B"/>
 <line x1="72" y1="822.2" x2="1864.8" y2="822.2" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="807.5" font-size="20" fill="#111827" text-anchor="start">PCB fabrication, assembly, bring-up</text>
-<rect x="1314.9" y="787.7" width="279.3" height="23" rx="6" fill="#E84A76"/>
+<rect x="1314.9" y="787.7" width="279.3" height="23" rx="6" fill="#16A34A"/>
 <line x1="72" y1="868.3" x2="1864.8" y2="868.3" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="853.6" font-size="20" fill="#111827" text-anchor="start">TinyML feasibility from logs</text>
 <rect x="1437.1" y="833.8" width="157.1" height="23" rx="6" fill="#8E44AD"/>
@@ -105,6 +117,6 @@
 <rect x="1620.4" y="879.8" width="148.4" height="23" rx="6" fill="#64748B"/>
 <line x1="72" y1="960.5" x2="1864.8" y2="960.5" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="945.7" font-size="20" fill="#111827" font-weight="700" text-anchor="start">Milestone 5: Final demo</text>
-<path d="M1777.5,921.4 L1793.5,937.4 L1777.5,953.4 L1761.5,937.4 z" fill="#374151"/>
+<path d="M1777.5,921.4 L1793.5,937.4 L1777.5,953.4 L1761.5,937.4 z" fill="#64748B"/>
 <text x="72" y="1036.8" font-size="19" fill="#6B7280" font-style="italic" text-anchor="start">Rough plan. Dates will move once the official course calendar is in.</text>
 </svg>
