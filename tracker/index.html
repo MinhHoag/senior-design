@@ -89,6 +89,26 @@ input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));col
 .gantt a.goal{border:none!important;text-align:center;font-weight:700;font-size:12px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:1}
 .gantt a.goal b{display:inline-block;width:11px;height:11px;background:var(--ink);transform:rotate(45deg);margin-bottom:3px}
 .gantt a.goal small{color:var(--mute);font-weight:500}
+.share{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--mute)}
+.share input{flex:1 1 18rem;max-width:30rem;min-height:38px;font-size:14px;padding:6px 10px}
+.tabs{display:grid;gap:10px}
+.tabrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabrow-label{font-size:12.5px;color:var(--mute);font-weight:600;min-width:6.5rem}
+.edit-sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.edit-sec h4{margin:0;font-size:14px}
+.edit-sec .hint{margin:0;font-size:13px;color:var(--mute)}
+.drop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink);font-size:14px}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--c,var(--blue));background:color-mix(in srgb,var(--c,var(--blue)) 8%,transparent)}
+.drop-ic{width:36px;height:36px;border-radius:9px;background:var(--c,var(--blue));color:var(--ctext,#fff);display:grid;place-items:center;font-weight:800;font-size:22px;line-height:1;flex:none}
+.drop small{display:block;color:var(--mute);font-size:12.5px}
+.comments{display:grid;gap:6px}
+.cm{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px;white-space:pre-wrap}
+.cm small{color:var(--mute);display:block;font-size:12px;white-space:normal}
+.cform{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.cform select{width:auto;flex:0 0 11rem}
+.cform input{flex:1 1 14rem}
+.linked{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.linked li{display:flex;gap:8px;align-items:center}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--blue))}
 .namebox input{width:14rem}
@@ -105,7 +125,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--
 .wk h3 .wp{display:block;font-size:13px;font-weight:600;margin-top:4px}
 .mini{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px;max-width:7rem}
 .mini u{display:block;height:100%;background:var(--c)}
-.wk h3 em{font-style:normal;display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}
+.wk h3 em{font-style:normal;display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--c);color:var(--ctext,#fff)}
 .wk.thisw{background:color-mix(in srgb,var(--c) 8%,var(--bg));border-radius:10px;padding-inline:14px;border-top-color:transparent}
 ul{list-style:none;margin:0;padding:0}
 li.task{padding:6px 0}
@@ -147,6 +167,7 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
     </div>
     <div class="count" id="count"></div>
   </div>
+  <div class="share"><label for="share-url">Share this worksheet</label><input id="share-url" type="text" readonly><button type="button" class="btn small" id="share-copy">Copy link</button></div>
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
   <h2 style="margin:24px 0 0">Gantt Chart</h2>
   <div class="scroll"><div class="gantt" id="gantt" aria-label="Who works on what, week by week"></div></div>
@@ -314,8 +335,9 @@ function renderTabs(){
  const el=document.getElementById('tabs');
  const tab=(id,dot,text,extra,sep)=>`<button class="tab ${sep?'sep':''}" type="button" role="tab" id="tab-${id}" aria-controls="panel" aria-selected="${cur===id}" tabindex="${cur===id?0:-1}" data-tab="${id}">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(text)}${extra!==''?` <small>${esc(extra)}</small>`:''}</button>`;
  const goals=S.tasks.filter(t=>t.type==='goal'),openN=S.issues.filter(i=>i.entryType==='Issue'&&i.status!=='Resolved').length,drafts=S.issues.filter(i=>i.entryType&&i.entryType!=='Issue').length;
- el.innerHTML=S.people.map(p=>tab('p-'+p.id,`var(--${color(p)})`,p.name||p.slot,pct(S.tasks.filter(t=>t.personId===p.id))+'%')).join('')+
-  tab('goals','var(--ink)','Team goals',pct(goals)+'%')+tab('issues','','Issues',openN?openN+' open':'',true)+tab('drafts','','Report drafts',drafts||'')+tab('calendar','','Course calendar',S.milestones.length||'');
+ el.innerHTML=`<div class="tabrow"><span class="tabrow-label">Team</span>`+S.people.map(p=>tab('p-'+p.id,`var(--${color(p)})`,p.name||p.slot,pct(S.tasks.filter(t=>t.personId===p.id))+'%')).join('')+
+  tab('goals','var(--ink)','Team goals',pct(goals)+'%')+`</div><div class="tabrow"><span class="tabrow-label">Project records</span>`+
+  tab('issues','','Issues',openN?openN+' open':'')+tab('drafts','','Report drafts',drafts||'')+tab('calendar','','Course calendar',S.milestones.filter(m=>!['Phase','Break'].includes(m.kind)).length||'')+`</div>`;
  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab});
  document.getElementById('panel').setAttribute('aria-labelledby','tab-'+cur);
 }
@@ -325,14 +347,41 @@ document.getElementById('tabs').addEventListener('keydown',e=>{
  location.hash=T[n];setTimeout(()=>document.getElementById('tab-'+T[n])?.focus(),0);
 });
 
+// ----- comments, report links -----
+const comments=new Map(); // task id -> {loading, list, error}
+const author=()=>{try{return localStorage.getItem('bst-author')||''}catch{return ''}};
+const authorOpts=()=>opt('','Your name',author())+S.people.map(p=>opt(p.name||p.slot,p.name||p.slot,author())).join('');
+function commentsHtml(id){
+ const c=comments.get(id);
+ if(!c||c.loading)return '<p class="hint">Loading comments…</p>';
+ if(c.error)return `<p class="hint">${esc(c.error)}</p>`;
+ if(!c.list.length)return '<p class="hint">No comments yet.</p>';
+ return c.list.map(x=>`<div class="cm">${esc(x.text)}<small>${esc(new Date(x.created).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</small></div>`).join('');
+}
+async function loadComments(id,force){
+ if(comments.has(id)&&!force)return;
+ comments.set(id,{loading:true,list:[]});
+ if(DEMO||String(id).startsWith('new-')){comments.set(id,{list:[]});paintComments(id);return}
+ try{const r=await fetch(API+`/api/tasks/${id}/comments`);const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(/permission/i.test(d.error||'')?'Comments are not switched on yet: the Notion connection needs the "Read comments" and "Insert comments" permissions.':(d.error||'Could not load comments.'));
+  comments.set(id,{list:d.comments||[]})}
+ catch(e){comments.set(id,{list:[],error:e.message})}
+ paintComments(id);
+}
+function paintComments(id){const el=document.getElementById('cm-'+id);if(el)el.innerHTML=commentsHtml(id)}
+function linkedHtml(t){
+ const ls=S.issues.filter(i=>i.taskId===t.id);
+ return ls.length?`<ul class="linked">${ls.map(i=>`<li><span class="chip">${esc(i.entryType||'Entry')}</span>${esc(i.title)}${i.status?` <small style="color:var(--mute)">${esc(i.status)}</small>`:''}</li>`).join('')}</ul>`:'<p class="hint">Nothing in the report for this task yet.</p>';
+}
+const SECTION_BY_SLOT={P1:'Sensors',P2:'Detection & TinyML',P3:'Embedded integration',P4:'Alerts & test rig',P5:'IoT dashboard'};
+
 // ----- one task row -----
 const isImg=f=>/\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(f.name||'')||String(f.url).startsWith('blob:');
 function taskItem(t){
  const st=status(t),isOpen=open.has(t.id);
  return `<li class="task ${t.done?'done':''}"><label><input type="checkbox" data-fk="cb-${t.id}" data-act="done" data-id="${t.id}" ${t.done?'checked':''}><span class="t">${esc(t.title)}</span></label>
  <div class="meta"><span class="chip ${st.k}">${esc(st.txt)}</span>${t.notes?`<span>Note: ${esc(short(t.notes))}</span>`:''}
-  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Edit task'}</button>
-  ${t.url?`<a class="linkbtn" href="${esc(t.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>
+  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Edit task'}</button></div>
  ${t.proof.length?`<div class="proofs">${t.proof.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="Proof: ${esc(f.name)}">`:esc(short(f.name))}</a>`).join('')}</div>`:''}
  ${isOpen?`<div class="edit">
    <label class="fld">Task name<input type="text" required maxlength="200" data-fk="title-${t.id}" data-id="${t.id}" data-act="task-field" data-field="title" value="${esc(t.title)}"></label>
@@ -342,8 +391,18 @@ function taskItem(t){
    <label class="fld">Kind<select data-fk="type-${t.id}" data-id="${t.id}" data-act="task-field" data-field="type">${[...new Set(['task','sign-off','goal',t.type])].filter(Boolean).map(k=>opt(k,k,t.type)).join('')}</select></label>
    </div>
    <label class="fld">Note (blockers, links, results)<textarea data-fk="nt-${t.id}" data-id="${t.id}" data-act="notes">${esc(t.notes)}</textarea><small>Saves when you click outside the box</small></label>
-   <div class="row"><label class="fld">Start date<input type="date" data-fk="start-${t.id}" data-act="schedule" data-id="${t.id}" data-field="start" value="${esc(t.start||'')}"></label><label class="fld">Due date<input type="date" data-fk="du-${t.id}" data-act="schedule" data-field="due" data-id="${t.id}" value="${esc(t.due)}"></label>
-   <label class="fld">Add proof (screenshot, photo, file up to 20 MB)<input type="file" data-fk="pf-${t.id}" data-act="proof" data-id="${t.id}" accept="image/*,.pdf,.csv,.txt,.zip"></label></div>
+   <div class="row"><label class="fld">Start date<input type="date" data-fk="start-${t.id}" data-act="schedule" data-id="${t.id}" data-field="start" value="${esc(t.start||'')}"></label><label class="fld">Due date<input type="date" data-fk="du-${t.id}" data-act="schedule" data-field="due" data-id="${t.id}" value="${esc(t.due)}"></label></div>
+   <div class="edit-sec"><h4>Proof</h4>
+    <label class="drop" data-drop="${t.id}"><input type="file" class="vh" data-fk="pf-${t.id}" data-act="proof" data-id="${t.id}" accept="image/*,.pdf,.csv,.txt,.zip"><span class="drop-ic" aria-hidden="true">+</span><span><b>Add a screenshot or file</b><small>Click to choose, or drop it here. Images, PDF, CSV, ZIP up to 20 MB.</small></span></label></div>
+   <div class="edit-sec"><h4>Comments</h4>
+    <div class="comments" id="cm-${t.id}">${commentsHtml(t.id)}</div>
+    <form class="cform" data-form="comment" data-id="${t.id}"><label class="vh" for="ca-${t.id}">Your name</label><select id="ca-${t.id}" name="author">${authorOpts()}</select><label class="vh" for="ct-${t.id}">Comment</label><input id="ct-${t.id}" type="text" name="text" maxlength="1500" placeholder="Write a comment for the team" required><button class="btn small" type="submit">Post</button></form></div>
+   <div class="edit-sec"><h4>Report</h4>${linkedHtml(t)}
+    <form class="edit" style="margin:0" data-form="taskreport" data-id="${t.id}">
+     <div class="grid2"><label class="fld">Kind<select name="entryType">${opt('Report draft','Report draft')}${opt('Test result','Test result')}${opt('Issue','Issue (problem or unfinished feature)')}</select></label>
+     <label class="fld">Title<input type="text" name="title" required maxlength="150" value="${esc(short(t.title))}"></label></div>
+     <label class="fld">Text<textarea name="body" placeholder="What you did, what you measured, or what went wrong. A blank line starts a new paragraph."></textarea></label>
+     <div><button class="btn small" type="submit">Save to report</button></div></form></div>
  </div>`:''}</li>`;
 }
 function weekBlocks(ts){
@@ -368,16 +427,16 @@ function renderPanel(){
  if(cur.startsWith('p-')){
   const p=person(cur.slice(2))||S.people[0];if(!p){el.innerHTML='';return}
   const ts=S.tasks.filter(t=>t.personId===p.id),cols=columns(),cw=cols[nowCol(cols)]?.key,tw=ts.filter(t=>t.week===cw),late=ts.filter(overdue).length;
-  el.style.setProperty('--c',`var(--${color(p)})`);
-  el.innerHTML=`<div class="ph"><div><h2>${esc(p.name||p.slot)} · ${esc(p.role)}</h2><p>${plural(ts.length,'task')}${p.url?` · <a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">Open page in Notion</a>`:''}</p></div>
+  el.style.setProperty('--c',`var(--${color(p)})`);el.style.setProperty('--ctext',color(p)==='amber'?'#1a1300':'#fff');
+  el.innerHTML=`<div class="ph"><div><h2>${esc(p.name||p.slot)} · ${esc(p.role)}</h2><p>${plural(ts.length,'task')}</p></div>
    <label class="fld namebox">Your name<input type="text" data-fk="nm-${p.id}" data-act="name" data-id="${p.id}" value="${esc(p.name===p.slot?'':p.name)}" placeholder="e.g. Alex" maxlength="40" autocomplete="given-name"><small>Shows instead of ${esc(p.slot)} for the whole team</small></label></div>
    <div class="now-box"><div><b>${tw.length?pct(tw)+'%':'0'}</b><span>${esc(cw||'This week')}<br>${tw.length?frac(tw)+' tasks done':'no tasks due'}</span></div><div><b>${pct(ts)}%</b><span>Overall<br>${frac(ts)} tasks</span></div><div><b class="${late?'warn':''}">${late}</b><span>Overdue<br>not ticked yet</span></div></div>
    <div class="bar"><u style="width:${pct(ts)}%"></u></div>${ts.length?weekBlocks(ts):'<p class="empty">No tasks for this person yet. Add one below.</p>'}${addTaskForm(p.id)}`;
  } else if(cur==='goals'){
-  const ts=S.tasks.filter(t=>t.type==='goal');el.style.setProperty('--c','var(--ink)');
+  const ts=S.tasks.filter(t=>t.type==='goal');el.style.setProperty('--c','var(--ink)');el.style.setProperty('--ctext','var(--bg)');
   el.innerHTML=`<div class="ph"><div><h2>Team goals</h2><p>Checked together at the weekly meeting on each goal date. Miss one: agree a fallback the same day.</p></div></div><div class="bar"><u style="width:${pct(ts)}%"></u></div>${ts.length?weekBlocks(ts):'<p class="empty">No team goals yet.</p>'}${addTaskForm('')}`;
  } else if(cur==='issues'){
-  el.style.setProperty('--c','var(--red)');
+  el.style.setProperty('--c','var(--red)');el.style.setProperty('--ctext','#fff');
   const list=S.issues.filter(i=>i.entryType==='Issue').sort((a,b)=>(a.status==='Resolved')-(b.status==='Resolved')||(b.date||b.created||'').localeCompare(a.date||a.created||''));
   el.innerHTML=`<div class="ph"><div><h2>Issues</h2><p>Problems you hit, especially features you could not finish. Each one becomes a page in Notion for the report.</p></div></div>
   ${list.length?list.map(issueCard).join(''):'<p class="empty">No issues logged yet.</p>'}
@@ -392,7 +451,7 @@ function renderPanel(){
    <p style="margin:0;font-size:13px;color:var(--mute)">For screenshots: attach them to the related task (Notes, proof, date), or open the issue in Notion after saving.</p>
    <div><button class="btn primary" type="submit">Save issue</button></div></form>`;
  } else if(cur==='drafts'){
-  el.style.setProperty('--c','var(--blue)');
+  el.style.setProperty('--c','var(--blue)');el.style.setProperty('--ctext','#fff');
   const list=S.issues.filter(i=>i.entryType&&i.entryType!=='Issue');
   el.innerHTML=`<div class="ph"><div><h2>Report drafts</h2><p>Draft report sections, test results and meeting notes. Each one is a Notion page you can keep editing there.</p></div></div>
   ${list.length?SECTIONS.concat(['']).map(s=>{const g=list.filter(i=>(i.section||'')===s);return g.length?`<h3>${esc(s||'No section')}</h3>`+g.map(issueCard).join(''):''}).join(''):'<p class="empty">No drafts yet.</p>'}
@@ -405,10 +464,10 @@ function renderPanel(){
    <label class="fld">Text<textarea name="body" style="min-height:140px" placeholder="Write the draft. A blank line starts a new paragraph."></textarea></label>
    <div><button class="btn primary" type="submit">Save draft</button></div></form>`;
  } else {
-  el.style.setProperty('--c','var(--pink)');
+  el.style.setProperty('--c','var(--pink)');el.style.setProperty('--ctext','#fff');
   const list=[...S.milestones].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
   el.innerHTML=`<div class="ph"><div><h2>Course calendar</h2><p>Official dates from the course. Each one is saved to Notion and shown on the chart above. A "Break" adds a break column.</p></div></div>
-  ${list.length?list.map(m=>{const n=daysTo(m.date);return `<div class="card"><h3>${esc(m.title)}</h3><div class="meta"><span class="chip ${n!==null&&n>=0&&n<=7?'soon':''}">${esc(dayFmt(pd(m.date)))}${n!==null?` · ${n<0?plural(-n,'day')+' ago':n===0?'today':'in '+plural(n,'day')}`:''}</span>${m.kind?`<span>${esc(m.kind)}</span>`:''}${m.source?`<span>Source: ${esc(m.source)}</span>`:''}${m.url?`<a class="linkbtn" href="${esc(m.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>${m.required?`<p>${esc(m.required)}</p>`:''}</div>`}).join(''):'<p class="empty">No course dates yet. Add them when the schedule is out.</p>'}
+  ${list.length?list.map(m=>{const n=daysTo(m.date);return `<div class="card"><h3>${esc(m.title)}</h3><div class="meta"><span class="chip ${n!==null&&n>=0&&n<=7?'soon':''}">${esc(dayFmt(pd(m.date)))}${n!==null?` · ${n<0?plural(-n,'day')+' ago':n===0?'today':'in '+plural(n,'day')}`:''}</span>${m.kind?`<span>${esc(m.kind)}</span>`:''}${m.source?`<span>Source: ${esc(m.source)}</span>`:''}</div>${m.required?`<p>${esc(m.required)}</p>`:''}</div>`}).join(''):'<p class="empty">No course dates yet. Add them when the schedule is out.</p>'}
   <form class="form" data-form="milestone"><h3>Add a course date</h3><div class="grid2">
    <label class="fld">Name<input type="text" name="title" required maxlength="120" placeholder="e.g. Final report due"></label>
    <label class="fld">Date<input type="date" name="date" required></label>
@@ -421,14 +480,19 @@ function renderPanel(){
 function issueCard(i){
  const isIssue=i.entryType==='Issue',t=S.tasks.find(x=>x.id===i.taskId),saved=!String(i.id).startsWith('new-');
  return `<div class="card"><h3>${esc(i.title)}</h3><div class="meta">${isIssue?`<label class="vh" for="st-${i.id}">Status of ${esc(i.title)}</label><select id="st-${i.id}" data-fk="st-${i.id}" data-act="istatus" data-id="${i.id}" style="width:auto;min-height:32px;padding:2px 8px;font-size:13px">${ISSUE_STATUSES.map(s=>opt(s,s,i.status)).join('')}</select>`:`<span class="chip">${esc(i.entryType)}</span>`}
-  <span>${esc(pname(i.personId))}</span>${t?`<span>Task: ${esc(short(t.title))}</span>`:''}<span>${esc(fmt(pd(i.date||i.created)))}</span>${i.url?`<a class="linkbtn" href="${esc(i.url)}" target="_blank" rel="noopener">Open in Notion</a>`:''}</div>
+  <span>${esc(pname(i.personId))}</span>${t?`<span>Task: ${esc(short(t.title))}</span>`:''}<span>${esc(fmt(pd(i.date||i.created)))}</span></div>
   ${i.summary?`<p>${esc(i.summary)}</p>`:''}
   ${saved&&!DEMO?`<form class="edit" style="margin-left:0" data-form="note" data-id="${i.id}"><div class="row"><label class="fld" style="flex:1">Add an update<input type="text" name="text" maxlength="1000" placeholder="What changed"></label><button class="btn small" type="submit">Add update</button></div></form>`:''}</div>`;
 }
 
 // ===== interactions =====
+function uploadProof(t,f){
+ if(f.size>20*1024*1024){setStatus('That file is over 20 MB. Pick a smaller one.','error');return}
+ const local={name:f.name,url:URL.createObjectURL(f)},fd=new FormData();fd.append('file',f);
+ save(`proof “${f.name}” on “${short(t.title)}”`,()=>t.proof.push(local),()=>t.proof=t.proof.filter(x=>x!==local),()=>api.send('POST',`/api/tasks/${t.id}/proof`,fd),{reload:true});
+}
 const panel=document.getElementById('panel');
-panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=toggle]');if(!b)return;const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);render()});
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=toggle]');if(!b)return;const id=b.dataset.id;if(open.has(id))open.delete(id);else{open.add(id);loadComments(id)}render()});
 panel.addEventListener('change',e=>{
  const el=e.target,act=el.dataset.act,id=el.dataset.id;if(!act)return;
  const t=S.tasks.find(x=>x.id===id);
@@ -448,12 +512,13 @@ panel.addEventListener('change',e=>{
   const oldStart=t.start||'',oldDue=t.due;
   save('task dates',()=>{t.start=start;t.due=due},()=>{t.start=oldStart;t.due=oldDue},()=>api.send('PATCH',`/api/tasks/${id}`,{start:start||null,due:due||null}));
  }
- if(act==='proof'){const f=el.files[0];if(!f)return;if(f.size>20*1024*1024){setStatus('That file is over 20 MB. Pick a smaller one.','error');el.value='';return}
-  const local={name:f.name,url:URL.createObjectURL(f)},fd=new FormData();fd.append('file',f);
-  save(`proof “${f.name}” on “${short(t.title)}”`,()=>t.proof.push(local),()=>t.proof=t.proof.filter(x=>x!==local),()=>api.send('POST',`/api/tasks/${id}/proof`,fd),{reload:true})}
+ if(act==='proof'){const f=el.files[0];el.value='';if(f)uploadProof(t,f)}
  if(act==='name'){const p=person(id),v=el.value.trim()||p.slot,old=p.name;if(v===old)return;save(`${p.slot} now shows as ${v}`,()=>p.name=v,()=>p.name=old,()=>api.send('PATCH',`/api/people/${id}`,{name:v}))}
  if(act==='istatus'){const i=S.issues.find(x=>x.id===id),v=el.value,old=i.status;save(`“${short(i.title)}” is now ${v}`,()=>i.status=v,()=>i.status=old,()=>api.send('PATCH',`/api/issues/${id}`,{status:v}))}
 });
+['dragenter','dragover'].forEach(ev=>panel.addEventListener(ev,e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>panel.addEventListener(ev,e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('over');
+ if(ev==='drop'){const f=e.dataTransfer?.files?.[0],t=S.tasks.find(x=>x.id===d.dataset.drop);if(f&&t)uploadProof(t,f)}}));
 panel.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),kind=f.dataset.form,stamp=isoDay(today()),tmp='new-'+Date.now();
  if(kind==='task'){const t={id:tmp,url:'',title:d.title.trim(),personId:f.dataset.pid,week:d.week,type:d.type,due:d.due,done:false,notes:'',proof:[]};
@@ -465,6 +530,15 @@ panel.addEventListener('submit',e=>{
   save(`${d.entryType.toLowerCase()} “${short(i.title)}”`,()=>S.issues.push(i),()=>S.issues=S.issues.filter(x=>x!==i),()=>api.send('POST','/api/issues',{title:i.title,entryType:i.entryType,personId:i.personId,section:i.section,date:i.date,summary:i.summary,sections:d.body?[['Draft',d.body]]:[]}),{reload:true})}
  if(kind==='milestone'){const m={id:tmp,url:'',title:d.title.trim(),date:d.date,kind:d.kind,required:d.required,source:d.source};
   save(`course date “${short(m.title)}”`,()=>S.milestones.push(m),()=>S.milestones=S.milestones.filter(x=>x!==m),()=>api.send('POST','/api/milestones',{title:m.title,date:m.date,kind:m.kind,required:m.required,source:m.source}),{reload:true})}
+ if(kind==='comment'){const id=f.dataset.id,txt=(d.text||'').trim(),who=(d.author||'').trim();if(!txt)return;
+  try{localStorage.setItem('bst-author',who)}catch{}
+  const c=comments.get(id)||{list:[]},item={id:tmp,text:who?`${who}: ${txt}`:txt,created:new Date().toISOString()},before=c.list;
+  save('comment',()=>{comments.set(id,{list:[...before,item]});},()=>{comments.set(id,{list:before})},()=>api.send('POST',`/api/tasks/${id}/comments`,{text:txt,author:who}));
+  f.querySelector('input[name=text]').value='';return}
+ if(kind==='taskreport'){const t=S.tasks.find(x=>x.id===f.dataset.id),p=person(t?.personId);
+  const i={id:tmp,url:'',title:(d.title||'').trim()||short(t.title),entryType:d.entryType,personId:t?.personId||'',taskId:t?.id||'',status:d.entryType==='Issue'?'Open':'',section:SECTION_BY_SLOT[p?.slot]||'',date:stamp,summary:(d.body||'').trim().slice(0,300)};
+  save(`${d.entryType.toLowerCase()} for “${short(t.title)}”`,()=>S.issues.push(i),()=>S.issues=S.issues.filter(x=>x!==i),()=>api.send('POST','/api/issues',{title:i.title,entryType:i.entryType,personId:i.personId,taskId:i.taskId,status:i.status,section:i.section,date:i.date,summary:i.summary,sections:d.body?[[d.entryType==='Issue'?'What happened':'Draft',d.body]]:[]}),{reload:true});
+  f.reset();return}
  if(kind==='note'){const i=S.issues.find(x=>x.id===f.dataset.id),txt=(d.text||'').trim();if(!txt)return;
   save(`update on “${short(i.title)}”`,()=>{},()=>{},()=>api.send('POST',`/api/issues/${i.id}/note`,{text:txt}))}
  f.reset();
@@ -485,6 +559,9 @@ async function refresh(quiet){
  finally{loading=false}
 }
 refresh();
+{const u=document.getElementById('share-url'),b=document.getElementById('share-copy');u.value=location.origin+location.pathname;
+ u.addEventListener('focus',()=>u.select());
+ b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(u.value);b.textContent='Copied';setStatus('Link copied. Anyone with it can view and edit the worksheet.')}catch{u.select();setStatus('Press Ctrl+C to copy the selected link.')}setTimeout(()=>b.textContent='Copy link',2000)});}
 // Refresh shared data while the worksheet is idle.
 function syncWhenIdle(){
  if(DEMO||document.hidden||pendingSaves)return;

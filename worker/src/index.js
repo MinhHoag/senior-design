@@ -25,6 +25,8 @@ async function route(req, url, env) {
   let r;
   if (req.method === 'GET' && p === '/api/state') return state(env);
   if (req.method === 'POST' && p === '/api/tasks') return createTask(env, await body(req));
+  if (req.method === 'GET' && (r = m(/^\/api\/tasks\/([\w-]+)\/comments$/))) return listComments(env, r[1]);
+  if (req.method === 'POST' && (r = m(/^\/api\/tasks\/([\w-]+)\/comments$/))) return addComment(env, r[1], await body(req));
   if (req.method === 'PATCH' && (r = m(/^\/api\/tasks\/([\w-]+)$/))) return updateTask(env, r[1], await body(req));
   if (req.method === 'POST' && (r = m(/^\/api\/tasks\/([\w-]+)\/proof$/))) return addProof(env, r[1], req);
   if (req.method === 'PATCH' && (r = m(/^\/api\/people\/([\w-]+)$/))) return renamePerson(env, r[1], await body(req));
@@ -200,6 +202,19 @@ async function createMilestone(env, b) {
   if (b.source) props.Source = { rich_text: rt(b.source) };
   const page = await notion(env, '/pages', { method: 'POST', body: JSON.stringify({ parent: { type: 'data_source_id', data_source_id: env.CALENDAR_DS }, properties: props }) });
   return { ok: true, id: id(page.id) };
+}
+
+// ---------- comments (Notion page comments) ----------
+async function listComments(env, pageId) {
+  const d = await notion(env, `/comments?block_id=${pageId}&page_size=100`);
+  return { comments: (d.results || []).map((c) => ({ id: id(c.id), text: (c.rich_text || []).map((t) => t.plain_text).join(''), created: c.created_time })) };
+}
+async function addComment(env, pageId, b) {
+  const textIn = String(b.text || '').trim();
+  if (!textIn) throw httpError(400, 'Write a comment first');
+  const who = String(b.author || '').trim().slice(0, 40);
+  const c = await notion(env, '/comments', { method: 'POST', body: JSON.stringify({ parent: { page_id: pageId }, rich_text: rt(who ? `${who}: ${textIn}` : textIn) }) });
+  return { ok: true, id: id(c.id) };
 }
 
 // ---------- plumbing ----------
