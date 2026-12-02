@@ -100,7 +100,11 @@ const text = (t, x, y, size, opt = {}) =>
     ['Milestone 5: Final demo', '2027-04-16', null, 'team'],
   ];
   const H = rows.length * ROW;
-  b.push(text('Gantt Chart Timeline', 0.5, 0.75, 56, { bold: true, color: '#1F2937' }));
+  b.push(text('Gantt Chart', 0.5, 0.75, 56, { bold: true, color: '#1F2937' }));
+  b.push(`<rect x="${px(0.5)}" y="${px(Y0 - 0.55)}" width="${px(X1 - 0.5)}" height="${px(0.55)}" fill="#E8EDF3"/>`);
+  rows.forEach((_, i) => {
+    b.push(`<rect x="${px(0.5)}" y="${px(Y0 + i * ROW)}" width="${px(X1 - 0.5)}" height="${px(ROW)}" fill="${i % 2 ? '#F6F8FA' : '#FFFFFF'}"/>`);
+  });
   const shade = (a, z, name) => {
     b.push(`<rect x="${px(xAt(a))}" y="${px(Y0)}" width="${px(xAt(z) - xAt(a))}" height="${px(H)}" fill="#EEF0F3"/>`);
     b.push(text(name, (xAt(a) + xAt(z)) / 2, Y0 + H + 0.25, 18, { color: '#6B7280', anchor: 'middle' }));
@@ -128,9 +132,9 @@ const text = (t, x, y, size, opt = {}) =>
     const col = ROLE[role][1];
     const y = Y0 + i * ROW;
     b.push(`<line x1="${px(0.5)}" y1="${px(y + ROW)}" x2="${px(X1)}" y2="${px(y + ROW)}" stroke="#E5E7EB" stroke-width="1.5"/>`);
-    b.push(text(name, 0.5, y + ROW * 0.68, 20, { bold: !z }));
-    if (z) b.push(`<rect x="${px(xAt(a))}" y="${px(y + 0.08)}" width="${px(xAt(z) - xAt(a))}" height="${px(ROW - 0.16)}" rx="6" fill="${col}"/>`);
-    else { const cx = px(xAt(a)), cy = px(y + ROW / 2), r = 16; b.push(`<path d="M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} z" fill="${col}"/>`); }
+    b.push(text(name.replace(/^Milestone \d+: /, ''), 0.5, y + ROW * 0.68, 20, { bold: !z }));
+    if (z) b.push(`<rect x="${px(xAt(a))}" y="${px(y + 0.065)}" width="${px(xAt(z) - xAt(a))}" height="${px(ROW - 0.13)}" rx="2" fill="${col}"/>`);
+    else { const cx = px(xAt(a)), cy = px(y + ROW / 2), r = 10; b.push(`<path d="M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} z" fill="#000000"/>`); }
   });
   b.push(text('Rough plan. Dates will move once the official course calendar is in.', 0.5, 7.2, 19, { italic: true, color: '#6B7280' }));
   fs.writeFileSync(path.join(OUT, 'timeline.svg'), doc(b));

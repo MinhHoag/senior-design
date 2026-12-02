@@ -26,7 +26,7 @@ button{font:inherit;cursor:pointer}
 .btn{font-size:14px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);min-height:38px}
 .btn.primary{background:var(--ink);color:var(--bg)}
 .btn.small{min-height:32px;padding:4px 10px;font-size:13px;border-color:var(--line)}
-.scroll{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:12px}
+.scroll{overflow:auto;max-height:620px;margin-top:14px;border:1px solid var(--line);border-radius:12px}
 .gantt{display:grid;min-width:1000px}
 .gantt>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;font-size:13px}
 .gh{background:var(--soft);font-weight:600;text-align:center;line-height:1.25}
@@ -61,7 +61,17 @@ a.cellblk.late{outline:3px solid var(--red);outline-offset:-3px}
 label.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 label.fld small{font-size:12px;font-weight:400}
 input[type=text],input[type=date],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:7px 10px;min-height:42px;width:100%}
-input[type=file]{font:inherit;font-size:14px;color:var(--ink)}
+input[type=file]{font:inherit;font-size:14px;color:var(--ink);width:100%;padding:6px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:6px;padding:9px 14px;margin-right:12px;background:var(--ink);color:var(--bg);cursor:pointer}
+input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));color:#fff}
+.gantt>.gh{position:sticky;top:0;z-index:3;min-height:52px;display:flex;flex-direction:column;justify-content:center}
+.gantt .tasklane{position:sticky;left:0;background:var(--bg);color:var(--ink);z-index:2;padding:9px 12px}
+.gantt .tasklane span{font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gantt .tasklane .nm{font-size:11px}
+.gantt .taskbar{height:22px;margin:10px 0;border-radius:3px;padding:0;position:relative;overflow:hidden}
+.gantt .taskbar u{display:block;height:100%;background:rgb(0 0 0 / .18)}
+.gantt .milestone-cell{display:flex;align-items:center;justify-content:center;min-height:44px}
+.gantt .milestone-diamond{display:block;width:13px;height:13px;transform:rotate(45deg);background:#000;border:1px solid #fff}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--blue))}
 .namebox input{width:14rem}
@@ -121,8 +131,9 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
     <div class="count" id="count"></div>
   </div>
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
-  <div class="scroll"><div class="gantt" id="gantt" aria-label="Weekly plan per person"></div></div>
-  <div class="legend"><span>Each block: tasks done / tasks that week</span><span>Red outline: something overdue</span><span>◆ Goal: whole team checks together</span><span>Pick a name to open their checklist</span></div>
+  <h2 style="margin:24px 0 0">Gantt Chart</h2>
+  <div class="scroll"><div class="gantt" id="gantt" aria-label="Task schedule by week"></div></div>
+  <div class="legend"><span>Bars show scheduled weeks</span><span>Black diamonds mark milestones</span><span>Red outline marks overdue tasks</span><span>Select a task to open its checklist</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -196,10 +207,15 @@ function setStatus(text,kind='',action=null){
 }
 const idleText=()=>DEMO?'Demo mode: changes stay in this browser. Connect the Notion Worker to share them with the team.':`Live from Notion. Updated ${new Date(S.loadedAt||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
 // Optimistic change: apply locally, save, undo on failure and offer a retry.
+let pendingSaves=0,dataVersion=0;
 async function save(label,apply,undo,call,{reload=false}={}){
+ pendingSaves++;dataVersion++;
+ let saved=false;
  apply();render();setStatus('Saving…');
- try{await call();setStatus(`Saved${DEMO?' in this browser':' to Notion'}: ${label}`);if(reload&&!DEMO)refresh(true)}
+ try{await call();saved=true;setStatus(`Saved${DEMO?' in this browser':' to Notion'}: ${label}`)}
  catch(e){undo();render();setStatus(`Could not save ${label}. ${e.message||''}`.trim(),'error',{label:'Try again',run:()=>save(label,apply,undo,call,{reload})})}
+ finally{pendingSaves--}
+ if(saved&&reload&&!DEMO)await refresh(true);
 }
 
 // ===== chart columns, built from the data =====
@@ -227,17 +243,28 @@ function renderHead(){
 }
 function renderGantt(){
  const cols=columns(),nc=nowCol(cols),g=document.getElementById('gantt');
+ if(S.tasks.some(t=>!t.week))cols.push({key:'',label:'Unscheduled',start:'',end:''});
  const cls=(c,i)=>`${c.brk?'brk':''} ${i===nc?'now':''}`;
- g.style.gridTemplateColumns=`10rem repeat(${cols.length},minmax(68px,1fr))`;
- let h=`<div class="gh" style="text-align:left">Week</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
- const ms=S.milestones.filter(m=>m.kind!=='Break'&&m.date);
- if(ms.length)h+=`<div style="color:var(--mute)">Course dates</div>`+cols.map((c,i)=>{const prev=cols.slice(0,i).filter(x=>x.end).pop();const here=ms.filter(m=>(m.date<=c.end||i===cols.length-1)&&(!prev||m.date>prev.end));return `<div class="${cls(c,i)}">${here.map(m=>`<div class="mile">${esc(m.title)}<span>${esc(fmt(pd(m.date)))}</span></div>`).join('')}</div>`}).join('');
- S.people.forEach(p=>{const mine=S.tasks.filter(t=>t.personId===p.id),c0=cols[nc],cw=c0?mine.filter(t=>t.week===c0.key):[];
-  h+=`<a class="lane" href="#p-${p.id}" style="color:var(--${color(p)})"><span style="color:var(--ink)">${esc(p.name||p.slot)}</span><span class="nm">${esc(p.role)}</span><i><u style="width:${pct(mine)}%"></u></i><span class="nm">${c0?esc(c0.label)+': '+(cw.length?pct(cw)+'%':'no tasks')+' · ':''}all ${pct(mine)}%</span></a>`;
-  h+=cols.map((c,i)=>{const ts=mine.filter(t=>t.week===c.key);if(!ts.length)return `<div class="${cls(c,i)}"></div>`;
-   return `<div class="${cls(c,i)}" style="padding:0"><a class="cellblk ${color(p)} ${ts.some(overdue)?'late':''}" style="background:var(--${color(p)})" href="#p-${p.id}" aria-label="${esc(`${p.name||p.slot}, ${c.label}: ${frac(ts)} done`)}">${frac(ts)}<s><u style="width:${pct(ts)}%"></u></s></a></div>`}).join('')});
- const goals=S.tasks.filter(t=>t.type==='goal');
- h+=`<div style="color:var(--mute)">Team goals</div>`+cols.map((c,i)=>{const ts=goals.filter(t=>t.week===c.key);return `<div class="goalc ${cls(c,i)}">${ts.length?`<a href="#goals" style="color:inherit;text-decoration:none" aria-label="${esc(`Team goals, ${c.label}: ${frac(ts)} done`)}"><b></b>${frac(ts)}</a>`:''}</div>`}).join('');
+ g.style.gridTemplateColumns=`minmax(240px,20rem) repeat(${cols.length},minmax(76px,1fr))`;
+ let h=`<div class="gh" style="text-align:left;left:0;z-index:4">Task / role</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
+ const marker=(title,date,href)=>`<a class="milestone-diamond" href="${href}" title="${esc(title)}" aria-label="${esc(title+' '+date)}"></a>`;
+ S.milestones.filter(m=>m.kind!=='Break'&&m.date).sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{
+  let at=cols.findIndex(c=>!c.brk&&c.end&&m.date<=c.end);
+  if(at<0)at=cols.findLastIndex(c=>!c.brk&&c.end);
+  h+=`<a class="lane tasklane" href="#calendar"><span>${esc(m.title)}</span><span class="nm">${esc(dayFmt(pd(m.date)))}</span></a>`;
+  h+=cols.map((c,i)=>`<div class="milestone-cell ${cls(c,i)}">${i===at?marker(m.title,m.date,'#calendar'):''}</div>`).join('');
+ });
+ const tasks=[...S.tasks].sort((a,b)=>weekOrder(a.week)-weekOrder(b.week)||byDue(a,b));
+ tasks.forEach(t=>{
+  const p=person(t.personId),goal=t.type==='goal',href=goal?'#goals':p?'#p-'+p.id:'#goals';
+  const detail=[p?.role||'Whole team',t.due?dayFmt(pd(t.due)):'',t.done?'Done':''].filter(Boolean).join(' ? ');
+  h+=`<a class="lane tasklane" href="${href}"><span>${esc(t.title)}</span><span class="nm">${esc(detail)}</span></a>`;
+  h+=cols.map((c,i)=>{
+   if(c.brk||c.key!==t.week)return `<div class="${cls(c,i)}"></div>`;
+   if(goal)return `<div class="milestone-cell ${cls(c,i)}">${marker(t.title,t.due||t.week,href)}</div>`;
+   return `<div class="${cls(c,i)}" style="padding:0"><a class="cellblk taskbar ${overdue(t)?'late':''}" href="${href}" style="background:var(--${color(p)})" aria-label="${esc(t.title+', '+c.label+(t.done?', done':''))}"><u style="width:${t.done?100:0}%"></u></a></div>`;
+  }).join('');
+ });
  g.innerHTML=h;
 }
 const TABS=()=>[...S.people.map(p=>'p-'+p.id),'goals','issues','drafts','calendar'];
@@ -403,14 +430,23 @@ window.addEventListener('hashchange',()=>{
 // ===== load, and stay in sync with Notion =====
 let loading=false;
 async function refresh(quiet){
- if(loading)return;loading=true;
- try{const d=await api.state();S={...S,...d};if(!TABS().includes(cur))cur='goals';render();if(!quiet||!document.getElementById('status').dataset.kind)setStatus(idleText())}
+ if(loading||pendingSaves)return;loading=true;
+ const version=dataVersion;
+ try{const d=await api.state();if(version!==dataVersion||pendingSaves||(quiet&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')))return;S={...S,...d};if(!TABS().includes(cur))cur='goals';render();if(!quiet||!document.getElementById('status').dataset.kind)setStatus(idleText())}
  catch(e){if(!quiet)setStatus(`Could not load the plan. ${e.message||''}`.trim(),'error',{label:'Try again',run:()=>refresh()})}
  finally{loading=false}
 }
 refresh();
-// Pick up teammates' changes every minute, but never while someone is typing.
-setInterval(()=>{if(DEMO||document.hidden)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;refresh(true)},60000);
+// Refresh shared data while the worksheet is idle.
+function syncWhenIdle(){
+ if(DEMO||document.hidden||pendingSaves)return;
+ const active=document.activeElement;
+ if(active&&/INPUT|TEXTAREA|SELECT/.test(active.tagName))return;
+ refresh(true);
+}
+setInterval(syncWhenIdle,15000);
+window.addEventListener('focus',syncWhenIdle);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWhenIdle()});
 </script>
 </body>
 </html>
