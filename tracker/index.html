@@ -150,7 +150,7 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
   <h2 style="margin:24px 0 0">Gantt Chart</h2>
   <div class="scroll"><div class="gantt" id="gantt" aria-label="Who works on what, week by week"></div></div>
-  <div class="legend"><span>&#9670; Goal: whole team checks together</span><span>Darker phase = heavier weeks</span><span>Bar line = share of tasks done</span><span>Red outline: overdue</span><span>Pick a role to open its checklist</span></div>
+  <div class="legend"><span>Team goals: whole team checks together</span><span>Darker phase = heavier weeks</span><span>Bar line = share of tasks done</span><span>Red outline: overdue</span><span>Pick a role to open its checklist</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -300,12 +300,12 @@ function renderGantt(){
  h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Team goals</div>`+cells(row);
  cols.forEach((c,i)=>{const ts=goals.filter(t=>t.week===c.key);if(!ts.length)return;
   const name=[...new Set(ts.map(t=>(t.title.split(':')[0]||'Goal').trim()))][0],d=ts.map(t=>t.due).filter(Boolean).sort().at(-1);
-  h+=`<a class="goal" href="#goals" style="grid-column:${i+2};grid-row:${row}" title="${esc(name)}: ${frac(ts)} done"><span><b></b> ${esc(name)}</span><small>${esc(fmt(pd(d)))}</small></a>`});
+  h+=`<a class="goal" href="#goals" style="grid-column:${i+2};grid-row:${row}" title="${esc(name)}: ${frac(ts)} done"><span>${esc(name)}</span><small>${esc(fmt(pd(d)))}</small></a>`});
  // other course dates (deadlines, presentations)
  const other=S.milestones.filter(m=>m.date&&!['Phase','Break'].includes(m.kind));
  if(other.length){row++;
   h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Course dates</div>`+cells(row);
-  other.forEach(m=>{h+=`<a class="goal" href="#calendar" style="grid-column:${colOf(m.date)+2};grid-row:${row}" title="${esc(m.title)}"><span><b></b> ${esc(short(m.title))}</span><small>${esc(fmt(pd(m.date)))}</small></a>`});
+  other.forEach(m=>{h+=`<a class="goal" href="#calendar" style="grid-column:${colOf(m.date)+2};grid-row:${row}" title="${esc(m.title)}"><span>${esc(short(m.title))}</span><small>${esc(fmt(pd(m.date)))}</small></a>`});
  }
  g.innerHTML=h;
 }
