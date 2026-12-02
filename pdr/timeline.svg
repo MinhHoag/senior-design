@@ -60,7 +60,7 @@
 <text x="72" y="205.9" font-size="22" fill="#111827" font-weight="700" text-anchor="start">Task</text>
 <line x1="72" y1="269.3" x2="1864.8" y2="269.3" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="254.5" font-size="20" fill="#111827" text-anchor="start">Review and planning</text>
-<rect x="642.8" y="234.7" width="96" height="23" rx="6" fill="#F39C12"/>
+<rect x="642.8" y="234.7" width="340.4" height="23" rx="6" fill="#F39C12"/>
 <line x1="72" y1="315.4" x2="1864.8" y2="315.4" stroke="#E5E7EB" stroke-width="1.5"/>
 <text x="72" y="300.6" font-size="20" fill="#111827" text-anchor="start">Dashboard on simulated data</text>
 <rect x="887.2" y="280.8" width="279.3" height="23" rx="6" fill="#E040C8"/>

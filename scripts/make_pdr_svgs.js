@@ -74,7 +74,7 @@ const text = (t, x, y, size, opt = {}) =>
   const X0 = 4.1, X1 = 12.95, ROW = 0.32, Y0 = 1.55;
   const xAt = s => X0 + (day(s) - T0) / (T1 - T0) * (X1 - X0);
   const rows = [
-    ['Review and planning', '2026-12-07', '2026-12-18', '#F39C12'],
+    ['Review and planning', '2026-12-07', '2027-01-15', '#F39C12'],
     ['Dashboard on simulated data', '2027-01-04', '2027-02-05', '#E040C8'],
     ['Component selection and ordering', '2027-01-11', '2027-01-22', '#F4D03F'],
     ['Milestone 1: Parts ordered', '2027-01-22', null, '#374151'],
