@@ -81,11 +81,6 @@ input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));col
 .gantt a.blk s u{display:block;height:100%;background:#fff}
 .gantt a.blk.amber s{background:rgb(0 0 0 / .2)}.gantt a.blk.amber s u{background:#1a1300}
 .gantt a.blk.late{outline:3px solid var(--red);outline-offset:-3px}
-.gantt .phase{font-weight:700;font-size:12.5px;color:var(--bg);background:var(--ink);border:none!important;margin:3px;border-radius:6px;text-align:center;display:flex;align-items:center;justify-content:center;z-index:1}
-.gantt .phase.l1{background:color-mix(in srgb,var(--ink) 72%,var(--bg))}
-.gantt .phase.l2{background:color-mix(in srgb,var(--ink) 50%,var(--bg))}
-.gantt .phase.l3{background:color-mix(in srgb,var(--ink) 32%,var(--bg));color:var(--ink)}
-.gantt .phase.pdr{background:var(--pink);color:#fff}
 .gantt a.goal{border:none!important;text-align:center;font-weight:700;font-size:12px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:1}
 .gantt a.goal b{display:inline-block;width:11px;height:11px;background:var(--ink);transform:rotate(45deg);margin-bottom:3px}
 .gantt a.goal small{color:var(--mute);font-weight:500}
@@ -156,6 +151,17 @@ li.task.done .t{color:var(--mute);text-decoration:line-through}
 li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 #panel:focus{outline:none}
 @media(max-width:600px){.wk{grid-template-columns:1fr;gap:4px}.ph{grid-template-columns:1fr}.namebox input{width:100%}.meta,.proofs,.edit{margin-left:0}}
+.role-toggle{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:0;min-height:54px;padding:9px 12px!important;position:sticky;left:0;z-index:2;font-weight:600}
+.role-toggle small{color:var(--mute);font-weight:400}
+.date-track{position:relative;min-height:54px;padding:0!important;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px)}
+.date-bar{position:absolute;top:17px;height:20px;min-width:3px;border-radius:3px;display:block}
+.summary-span{top:19px;height:16px;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,98% 60%,2% 60%,0 100%)}
+.date-point{position:absolute;top:22px;width:11px;height:11px;background:#000;border:1px solid #fff;transform:translateX(-50%) rotate(45deg)}
+.date-point.deadline{border-radius:50%;background:var(--mute);transform:translateX(-50%);width:9px;height:9px}
+.month-scale{position:sticky!important;top:0;display:block!important;padding:0!important;height:52px}
+.month-scale span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line)}
+.gantt-task-label{padding:12px!important;color:var(--ink);font-size:12px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:sticky;left:0;z-index:2;background:var(--bg)}
+.unscheduled{position:absolute;left:12px;top:16px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -171,7 +177,7 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
   <h2 style="margin:24px 0 0">Gantt Chart</h2>
   <div class="scroll"><div class="gantt" id="gantt" aria-label="Who works on what, week by week"></div></div>
-  <div class="legend"><span>Team goals: whole team checks together</span><span>Darker phase = heavier weeks</span><span>Bar line = share of tasks done</span><span>Red outline: overdue</span><span>Pick a role to open its checklist</span></div>
+  <div class="legend"><span>Expand a role to see its Notion tasks</span><span>Bars follow start and due dates</span><span>Dots mark due dates without a start</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -279,57 +285,56 @@ function renderHead(){
  document.getElementById('count').innerHTML=(next?`<div><b>${daysTo(next.due)===0?'Today':plural(daysTo(next.due),'day')}</b><span>until next deadline, ${esc(dayFmt(pd(next.due)))}</span></div>`:'')+
   `<div><b>${pct(S.tasks)}%</b><span>team checklist done</span></div>`+(late?`<div><b style="color:var(--red)">${late}</b><span>overdue tasks</span></div>`:'');
 }
-// Lane chart, same idea as the original tracker: one lane per role, one named block per piece of work.
-// Everything comes from Notion: columns from the Week options, block names from each task's Block,
-// phases and breaks from Course Calendar (Kind = Phase / Break), goals from tasks of type goal.
+const expandedRoles=new Set();
 function renderGantt(){
- const g=document.getElementById('gantt'),cols=columns(),nc=nowCol(cols);
- if(!cols.length){g.innerHTML='<p style="padding:14px">No weeks with tasks yet.</p>';return}
- g.style.gridTemplateColumns=`11.5rem repeat(${cols.length},minmax(70px,1fr))`;
- g.style.minWidth=`${184+cols.length*70}px`;
- const cls=(c,i)=>`${c.brk?'brk':''} ${i===nc?'now':''}`;
- const cells=row=>cols.map((c,i)=>`<div class="${cls(c,i)}" style="grid-column:${i+2};grid-row:${row}"></div>`).join('');
- const inCol=(d,i)=>{const c=cols[i];if(!c.start)return false;const prev=cols.slice(0,i).filter(x=>x.end).pop();return d<=c.end&&(!prev||d>prev.end)};
- const colOf=d=>{for(let i=0;i<cols.length;i++)if(inCol(d,i))return i;return d>(cols.at(-1).end||'')?cols.length-1:0};
- let row=1,h=`<div class="gh" style="grid-column:1;grid-row:1;text-align:left">Week</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}" style="grid-column:${i+2};grid-row:1">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
- // phase row
- const phases=S.milestones.filter(m=>m.kind==='Phase'&&m.date).sort((a,b)=>a.date.localeCompare(b.date));
- if(phases.length){row++;
-  h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Phase</div>`+cells(row);
-  let heavy=0;phases.forEach(m=>{const a=colOf(m.date),z=colOf(m.end||m.date);const pdr=/^pdr$/i.test(m.title.trim());const shade=pdr?'pdr':['','l1','l2','l3'][Math.min(heavy++,3)];
-   h+=`<div class="phase ${shade}" style="grid-column:${a+2}/${z+3};grid-row:${row}" title="${esc(m.title)}: ${esc(fmt(pd(m.date)))}${m.end?' to '+esc(fmt(pd(m.end))):''}">${esc(m.title)}</div>`});
+ const g=document.getElementById('gantt');
+ const dated=S.tasks.filter(t=>t.due);
+ const dates=[...dated.flatMap(t=>[t.start||t.due,t.due]),...S.milestones.filter(m=>m.date&&m.kind!=='Phase').map(m=>m.date)].sort();
+ if(!dates.length){g.innerHTML='<p>No scheduled dates yet. Add dates in the task checklists.</p>';return}
+ const first=pd(dates[0]),last=pd(dates.at(-1));
+ const begin=new Date(first.getFullYear(),first.getMonth(),1),end=new Date(last.getFullYear(),last.getMonth()+1,1);
+ const utc=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+ const days=(utc(end)-utc(begin))/DAY;
+ const at=date=>100*(utc(pd(date))-utc(begin))/DAY/days;
+ const width=(a,b)=>100*((utc(pd(b))-utc(pd(a)))/DAY+1)/days;
+ const groups=S.people.map(p=>({id:p.id,label:p.role||p.name||p.slot,color:color(p),href:'#p-'+p.id,tasks:S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal')}));
+ const unassigned=S.tasks.filter(t=>!t.personId&&t.type!=='goal');
+ if(unassigned.length)groups.push({id:'unassigned',label:'Unassigned',color:'violet',href:'#goals',tasks:unassigned});
+ g.style.gridTemplateColumns='220px minmax(720px,1fr)';
+ let months='';
+ for(let d=new Date(begin);d<end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+  const next=new Date(d.getFullYear(),d.getMonth()+1,1);
+  months+=`<span style="left:${100*(utc(d)-utc(begin))/DAY/days}%;width:${100*(utc(next)-utc(d))/DAY/days}%">${esc(d.toLocaleDateString('en-US',{month:'short',year:'numeric'}))}</span>`;
  }
- // one lane per role, consecutive weeks with the same Block become one bar
- S.people.forEach(p=>{row++;
-  const col=color(p),mine=S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal'),c0=cols[nc],cw=c0?mine.filter(t=>t.week===c0.key):[];
-  h+=`<a class="lane" href="#p-${p.id}" style="grid-column:1;grid-row:${row}"><span>${esc(p.role||p.slot)}</span><i><u style="width:${pct(mine)}%;background:var(--${col})"></u></i><span class="nm">${c0?esc(c0.label)+': '+(cw.length?pct(cw)+'%':'no tasks')+' · ':''}all ${pct(mine)}%</span></a>`+cells(row);
-  const runs=[];
-  cols.forEach((c,i)=>{
-   if(c.brk)return;
-   const ts=mine.filter(t=>t.week===c.key);if(!ts.length)return;
-   const counts={};ts.forEach(t=>{const k=(t.block||'').trim();if(k)counts[k]=(counts[k]||0)+1});
-   const label=Object.keys(counts).sort((x,y)=>counts[y]-counts[x])[0]||plural(ts.length,'task');
-   const last=runs.at(-1),gapOk=last&&cols.slice(last.z+1,i).every(x=>x.brk);
-   if(last&&last.label===label&&gapOk){last.z=i;last.tasks.push(...ts)}else runs.push({a:i,z:i,label,tasks:[...ts]});
+ const grid=`background-size:${700/days}% 100%`;
+ const timeline=(content)=>`<div class="date-track" style="${grid}">${content}</div>`;
+ const bar=(a,b,col,title,href,summary=false)=>`<a class="date-bar ${summary?'summary-span':''}" href="${href}" style="left:${at(a)}%;width:${width(a,b)}%;background:var(--${col})" title="${esc(title)}" aria-label="${esc(title)}"></a>`;
+ const dot=(date,title,href,milestone=true)=>`<a class="date-point ${milestone?'diamond':'deadline'}" href="${href}" style="left:${at(date)}%" title="${esc(title)}" aria-label="${esc(title)}"></a>`;
+ let h='<div class="gh" style="text-align:left;left:0;z-index:4">Role / task</div><div class="gh month-scale">'+months+'</div>';
+ groups.forEach(group=>{
+  const tasks=group.tasks.filter(t=>t.due).sort(byDue),starts=tasks.map(t=>t.start||t.due).sort();
+  const open=expandedRoles.has(group.id);
+  h+=`<button class="role-toggle" data-role="${esc(group.id)}" aria-expanded="${open}"><span>${open?'&#9662;':'&#9656;'} ${esc(group.label)}</span><small>${group.tasks.length} tasks</small></button>`;
+  const content=tasks.length?bar(starts[0],tasks.at(-1).due,group.color,group.label+' schedule span',group.href,true):'';
+  h+=timeline(content);
+  if(open)group.tasks.sort(byDue).forEach(t=>{
+   h+=`<a class="gantt-task-label" href="${group.href}" title="${esc(t.title)}">${esc(t.title)}</a>`;
+   const title=t.title+(t.due?' | '+(t.start?t.start+' to ':'Due ')+t.due:' | Unscheduled');
+   h+=timeline(t.due?(t.start?bar(t.start,t.due,group.color,title,group.href):dot(t.due,title,group.href,false)):'<small class="unscheduled">Unscheduled</small>');
   });
-  runs.forEach(r=>{const tip=`${r.label}: ${frac(r.tasks)} tasks done${r.tasks.some(overdue)?', some overdue':''}`;
-   h+=`<a class="blk ${col} ${r.tasks.some(overdue)?'late':''}" href="#p-${p.id}" style="grid-column:${r.a+2}/${r.z+3};grid-row:${row};background:var(--${col})" title="${esc(tip)}" aria-label="${esc((p.role||p.slot)+', '+tip)}">${esc(r.label)}<s><u style="width:${pct(r.tasks)}%"></u></s></a>`});
  });
- // goals row
- row++;
- const goals=S.tasks.filter(t=>t.type==='goal');
- h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Team goals</div>`+cells(row);
- cols.forEach((c,i)=>{const ts=goals.filter(t=>t.week===c.key);if(!ts.length)return;
-  const name=[...new Set(ts.map(t=>(t.title.split(':')[0]||'Goal').trim()))][0],d=ts.map(t=>t.due).filter(Boolean).sort().at(-1);
-  h+=`<a class="goal" href="#goals" style="grid-column:${i+2};grid-row:${row}" title="${esc(name)}: ${frac(ts)} done"><span>${esc(name)}</span><small>${esc(fmt(pd(d)))}</small></a>`});
- // other course dates (deadlines, presentations)
- const other=S.milestones.filter(m=>m.date&&!['Phase','Break'].includes(m.kind));
- if(other.length){row++;
-  h+=`<div class="rowlab" style="grid-column:1;grid-row:${row}">Course dates</div>`+cells(row);
-  other.forEach(m=>{h+=`<a class="goal" href="#calendar" style="grid-column:${colOf(m.date)+2};grid-row:${row}" title="${esc(m.title)}"><span>${esc(short(m.title))}</span><small>${esc(fmt(pd(m.date)))}</small></a>`});
- }
+ const goals=S.tasks.filter(t=>t.type==='goal'&&t.due);
+ const byDate=new Map();
+ goals.forEach(t=>{const list=byDate.get(t.due)||[];list.push(t.title);byDate.set(t.due,list)});
+ h+='<a class="lane tasklane" href="#goals"><span>Milestones</span></a>'+timeline([...byDate].map(([d,titles])=>dot(d,titles.join('; '),'#goals')).join('')+S.milestones.filter(m=>!['Phase','Break'].includes(m.kind)&&m.date).map(m=>dot(m.date,m.title,'#calendar')).join(''));
  g.innerHTML=h;
 }
+document.getElementById('gantt').addEventListener('click',e=>{
+ const button=e.target.closest('[data-role]');if(!button)return;
+ const id=button.dataset.role;
+ expandedRoles.has(id)?expandedRoles.delete(id):expandedRoles.add(id);
+ renderGantt();
+});
 const TABS=()=>[...S.people.map(p=>'p-'+p.id),'goals','issues','drafts','calendar'];
 function renderTabs(){
  const el=document.getElementById('tabs');
