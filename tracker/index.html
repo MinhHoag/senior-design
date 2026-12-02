@@ -369,12 +369,6 @@ async function loadComments(id,force){
  paintComments(id);
 }
 function paintComments(id){const el=document.getElementById('cm-'+id);if(el)el.innerHTML=commentsHtml(id)}
-function linkedHtml(t){
- const ls=S.issues.filter(i=>i.taskId===t.id);
- return ls.length?`<ul class="linked">${ls.map(i=>`<li><span class="chip">${esc(i.entryType||'Entry')}</span>${esc(i.title)}${i.status?` <small style="color:var(--mute)">${esc(i.status)}</small>`:''}</li>`).join('')}</ul>`:'<p class="hint">Nothing in the report for this task yet.</p>';
-}
-const SECTION_BY_SLOT={P1:'Sensors',P2:'Detection & TinyML',P3:'Embedded integration',P4:'Alerts & test rig',P5:'IoT dashboard'};
-
 // ----- one task row -----
 const isImg=f=>/\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(f.name||'')||String(f.url).startsWith('blob:');
 const taskSections=new Map();
@@ -382,7 +376,7 @@ function taskItem(t){
  const st=status(t),isOpen=open.has(t.id),section=taskSections.get(t.id)||'details';
  return `<li class="task ${t.done?'done':''}"><label><input type="checkbox" data-fk="cb-${t.id}" data-act="done" data-id="${t.id}" ${t.done?'checked':''}><span class="t">${esc(t.title)}</span></label>
  <div class="meta"><span class="chip ${st.k}">${esc(st.txt)}</span>${t.notes?`<span>Note: ${esc(short(t.notes))}</span>`:''}
-  ${[['details','Edit task'],['notes','Notes'],['proof','Proof'],['comments','Comments'],['report','Report']].map(([key,label])=>`<button type="button" class="linkbtn" data-fk="${key}-${t.id}" data-act="toggle" data-section="${key}" data-id="${t.id}" aria-expanded="${isOpen&&section===key}" aria-controls="task-panel-${t.id}">${label}</button>`).join('')}</div>
+  ${[['details','Edit task'],['notes','Notes'],['proof','Proof'],['comments','Comments']].map(([key,label])=>`<button type="button" class="linkbtn" data-fk="${key}-${t.id}" data-act="toggle" data-section="${key}" data-id="${t.id}" aria-expanded="${isOpen&&section===key}" aria-controls="task-panel-${t.id}">${label}</button>`).join('')}</div>
  ${t.proof.length?`<div class="proofs">${t.proof.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="Proof: ${esc(f.name)}">`:esc(short(f.name))}</a>`).join('')}</div>`:''}
  ${isOpen?`<div class="edit" id="task-panel-${t.id}">
    ${section==='details'?`
@@ -401,13 +395,6 @@ function taskItem(t){
    ${section==='comments'?`<div class="edit-sec"><h4>Comments</h4>
     <div class="comments" id="cm-${t.id}">${commentsHtml(t.id)}</div>
     <form class="cform" data-form="comment" data-id="${t.id}"><label class="vh" for="ca-${t.id}">Your name</label><select id="ca-${t.id}" name="author">${authorOpts()}</select><label class="vh" for="ct-${t.id}">Comment</label><input id="ct-${t.id}" type="text" name="text" maxlength="1500" placeholder="Write a comment for the team" required><button class="btn small" type="submit">Post</button></form></div>
-   `:''}
-   ${section==='report'?`<div class="edit-sec"><h4>Report</h4>${linkedHtml(t)}
-    <form class="edit" style="margin:0" data-form="taskreport" data-id="${t.id}">
-     <div class="grid2"><label class="fld">Kind<select name="entryType">${opt('Report draft','Report draft')}${opt('Test result','Test result')}${opt('Issue','Issue (problem or unfinished feature)')}</select></label>
-     <label class="fld">Title<input type="text" name="title" required maxlength="150" value="${esc(short(t.title))}"></label></div>
-     <label class="fld">Text<textarea name="body" placeholder="What you did, what you measured, or what went wrong. A blank line starts a new paragraph."></textarea></label>
-     <div><button class="btn small" type="submit">Save to report</button></div></form></div>
    `:''}
  </div>`:''}</li>`;
 }
@@ -547,10 +534,6 @@ panel.addEventListener('submit',e=>{
   const c=comments.get(id)||{list:[]},item={id:tmp,text:who?`${who}: ${txt}`:txt,created:new Date().toISOString()},before=c.list;
   save('comment',()=>{comments.set(id,{list:[...before,item]});},()=>{comments.set(id,{list:before})},()=>api.send('POST',`/api/tasks/${id}/comments`,{text:txt,author:who}));
   f.querySelector('input[name=text]').value='';return}
- if(kind==='taskreport'){const t=S.tasks.find(x=>x.id===f.dataset.id),p=person(t?.personId);
-  const i={id:tmp,url:'',title:(d.title||'').trim()||short(t.title),entryType:d.entryType,personId:t?.personId||'',taskId:t?.id||'',status:d.entryType==='Issue'?'Open':'',section:SECTION_BY_SLOT[p?.slot]||'',date:stamp,summary:(d.body||'').trim().slice(0,300)};
-  save(`${d.entryType.toLowerCase()} for “${short(t.title)}”`,()=>S.issues.push(i),()=>S.issues=S.issues.filter(x=>x!==i),()=>api.send('POST','/api/issues',{title:i.title,entryType:i.entryType,personId:i.personId,taskId:i.taskId,status:i.status,section:i.section,date:i.date,summary:i.summary,sections:d.body?[[d.entryType==='Issue'?'What happened':'Draft',d.body]]:[]}),{reload:true});
-  f.reset();return}
  if(kind==='note'){const i=S.issues.find(x=>x.id===f.dataset.id),txt=(d.text||'').trim();if(!txt)return;
   save(`update on “${short(i.title)}”`,()=>{},()=>{},()=>api.send('POST',`/api/issues/${i.id}/note`,{text:txt}))}
  f.reset();
