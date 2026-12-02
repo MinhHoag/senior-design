@@ -72,6 +72,7 @@ input[type=file]::file-selector-button:hover{background:var(--c,var(--blue));col
 .gantt .taskbar u{display:block;height:100%;background:rgb(0 0 0 / .18)}
 .gantt .milestone-cell{display:flex;align-items:center;justify-content:center;min-height:44px}
 .gantt .milestone-diamond{display:block;width:13px;height:13px;transform:rotate(45deg);background:#000;border:1px solid #fff}
+.gantt .summarybar{margin:8px 1px;padding:6px;text-align:center;min-height:40px;border-radius:3px}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--c,var(--blue))}
 .namebox input{width:14rem}
@@ -133,7 +134,7 @@ li.task input:focus-visible{outline:3px solid var(--c);outline-offset:2px}
   <div class="status" id="status" role="status" aria-live="polite"><span>Loading the plan…</span></div>
   <h2 style="margin:24px 0 0">Gantt Chart</h2>
   <div class="scroll"><div class="gantt" id="gantt" aria-label="Task schedule by week"></div></div>
-  <div class="legend"><span>Bars show scheduled weeks</span><span>Black diamonds mark milestones</span><span>Red outline marks overdue tasks</span><span>Select a task to open its checklist</span></div>
+  <div class="legend"><span>Bars show completed / scheduled tasks</span><span>Black diamonds mark milestones</span><span>Red outline marks overdue tasks</span><span>Select a role to open its checklist</span></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
@@ -245,26 +246,27 @@ function renderGantt(){
  const cols=columns(),nc=nowCol(cols),g=document.getElementById('gantt');
  if(S.tasks.some(t=>!t.week))cols.push({key:'',label:'Unscheduled',start:'',end:''});
  const cls=(c,i)=>`${c.brk?'brk':''} ${i===nc?'now':''}`;
- g.style.gridTemplateColumns=`minmax(240px,20rem) repeat(${cols.length},minmax(76px,1fr))`;
- let h=`<div class="gh" style="text-align:left;left:0;z-index:4">Task / role</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
- const marker=(title,date,href)=>`<a class="milestone-diamond" href="${href}" title="${esc(title)}" aria-label="${esc(title+' '+date)}"></a>`;
- S.milestones.filter(m=>m.kind!=='Break'&&m.date).sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{
-  let at=cols.findIndex(c=>!c.brk&&c.end&&m.date<=c.end);
-  if(at<0)at=cols.findLastIndex(c=>!c.brk&&c.end);
-  h+=`<a class="lane tasklane" href="#calendar"><span>${esc(m.title)}</span><span class="nm">${esc(dayFmt(pd(m.date)))}</span></a>`;
-  h+=cols.map((c,i)=>`<div class="milestone-cell ${cls(c,i)}">${i===at?marker(m.title,m.date,'#calendar'):''}</div>`).join('');
- });
- const tasks=[...S.tasks].sort((a,b)=>weekOrder(a.week)-weekOrder(b.week)||byDue(a,b));
- tasks.forEach(t=>{
-  const p=person(t.personId),goal=t.type==='goal',href=goal?'#goals':p?'#p-'+p.id:'#goals';
-  const detail=[p?.role||'Whole team',t.due?dayFmt(pd(t.due)):'',t.done?'Done':''].filter(Boolean).join(' ? ');
-  h+=`<a class="lane tasklane" href="${href}"><span>${esc(t.title)}</span><span class="nm">${esc(detail)}</span></a>`;
+ g.style.gridTemplateColumns=`minmax(180px,14rem) repeat(${cols.length},minmax(62px,1fr))`;
+ let h=`<div class="gh" style="text-align:left;left:0;z-index:4">Role</div>`+cols.map((c,i)=>`<div class="gh ${cls(c,i)}">${esc(c.label)}<small>${esc(fmt(pd(c.start)))}</small></div>`).join('');
+ const groups=S.people.map(p=>({label:p.role||p.name||p.slot,href:'#p-'+p.id,color:color(p),tasks:S.tasks.filter(t=>t.personId===p.id&&t.type!=='goal')}));
+ const unassigned=S.tasks.filter(t=>!t.personId&&t.type!=='goal');
+ if(unassigned.length)groups.push({label:'Unassigned',href:'#goals',color:'violet',tasks:unassigned});
+ groups.forEach(group=>{
+  h+=`<a class="lane tasklane" href="${group.href}"><span>${esc(group.label)}</span><span class="nm">${pct(group.tasks)}% complete</span></a>`;
   h+=cols.map((c,i)=>{
-   if(c.brk||c.key!==t.week)return `<div class="${cls(c,i)}"></div>`;
-   if(goal)return `<div class="milestone-cell ${cls(c,i)}">${marker(t.title,t.due||t.week,href)}</div>`;
-   return `<div class="${cls(c,i)}" style="padding:0"><a class="cellblk taskbar ${overdue(t)?'late':''}" href="${href}" style="background:var(--${color(p)})" aria-label="${esc(t.title+', '+c.label+(t.done?', done':''))}"><u style="width:${t.done?100:0}%"></u></a></div>`;
+   const tasks=c.brk?[]:group.tasks.filter(t=>t.week===c.key);
+   if(!tasks.length)return `<div class="${cls(c,i)}"></div>`;
+   const label=`${group.label}, ${c.label}: ${frac(tasks)} complete`;
+   return `<div class="${cls(c,i)}" style="padding:0"><a class="cellblk summarybar ${tasks.some(overdue)?'late':''}" href="${group.href}" style="background:var(--${group.color})" aria-label="${esc(label)}" title="${esc(label)}">${frac(tasks)}<s><u style="width:${pct(tasks)}%"></u></s></a></div>`;
   }).join('');
  });
+ h+='<a class="lane tasklane" href="#goals"><span>Milestones</span></a>';
+ h+=cols.map((c,i)=>{
+  const goals=c.brk?[]:S.tasks.filter(t=>t.type==='goal'&&t.week===c.key);
+  const dates=c.brk?[]:S.milestones.filter(m=>m.kind!=='Break'&&m.date&&m.date<=c.end&&!cols.slice(0,i).some(prev=>!prev.brk&&prev.end&&m.date<=prev.end));
+  const title=[...goals,...dates].map(x=>x.title).join('; ');
+  return `<div class="milestone-cell ${cls(c,i)}">${goals.length||dates.length?`<a class="milestone-diamond" href="${goals.length?'#goals':'#calendar'}" aria-label="${esc(title)}" title="${esc(title)}"></a>`:''}</div>`;
+ }).join('');
  g.innerHTML=h;
 }
 const TABS=()=>[...S.people.map(p=>'p-'+p.id),'goals','issues','drafts','calendar'];
