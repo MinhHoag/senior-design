@@ -377,32 +377,38 @@ const SECTION_BY_SLOT={P1:'Sensors',P2:'Detection & TinyML',P3:'Embedded integra
 
 // ----- one task row -----
 const isImg=f=>/\.(png|jpe?g|gif|webp|heic|bmp)$/i.test(f.name||'')||String(f.url).startsWith('blob:');
+const taskSections=new Map();
 function taskItem(t){
- const st=status(t),isOpen=open.has(t.id);
+ const st=status(t),isOpen=open.has(t.id),section=taskSections.get(t.id)||'details';
  return `<li class="task ${t.done?'done':''}"><label><input type="checkbox" data-fk="cb-${t.id}" data-act="done" data-id="${t.id}" ${t.done?'checked':''}><span class="t">${esc(t.title)}</span></label>
  <div class="meta"><span class="chip ${st.k}">${esc(st.txt)}</span>${t.notes?`<span>Note: ${esc(short(t.notes))}</span>`:''}
-  <button type="button" class="linkbtn" data-fk="ed-${t.id}" data-act="toggle" data-id="${t.id}" aria-expanded="${isOpen}">${isOpen?'Close':'Edit task'}</button></div>
+  ${[['details','Edit task'],['notes','Notes'],['proof','Proof'],['comments','Comments'],['report','Report']].map(([key,label])=>`<button type="button" class="linkbtn" data-fk="${key}-${t.id}" data-act="toggle" data-section="${key}" data-id="${t.id}" aria-expanded="${isOpen&&section===key}" aria-controls="task-panel-${t.id}">${label}</button>`).join('')}</div>
  ${t.proof.length?`<div class="proofs">${t.proof.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="Proof: ${esc(f.name)}">`:esc(short(f.name))}</a>`).join('')}</div>`:''}
- ${isOpen?`<div class="edit">
+ ${isOpen?`<div class="edit" id="task-panel-${t.id}">
+   ${section==='details'?`
    <label class="fld">Task name<input type="text" required maxlength="200" data-fk="title-${t.id}" data-id="${t.id}" data-act="task-field" data-field="title" value="${esc(t.title)}"></label>
    <div class="grid2">
    <label class="fld">Assigned to<select data-fk="person-${t.id}" data-id="${t.id}" data-act="task-field" data-field="personId">${opt('','Unassigned',t.personId)}${S.people.map(p=>opt(p.id,p.name||p.slot,t.personId)).join('')}</select></label>
    <label class="fld">Week<select data-fk="week-${t.id}" data-id="${t.id}" data-act="task-field" data-field="week">${[...new Set(['',...S.weeks,t.week])].map(w=>opt(w,w||'No week',t.week)).join('')}</select></label>
    <label class="fld">Kind<select data-fk="type-${t.id}" data-id="${t.id}" data-act="task-field" data-field="type">${[...new Set(['task','sign-off','goal',t.type])].filter(Boolean).map(k=>opt(k,k,t.type)).join('')}</select></label>
    </div>
-   <label class="fld">Note (blockers, links, results)<textarea data-fk="nt-${t.id}" data-id="${t.id}" data-act="notes">${esc(t.notes)}</textarea><small>Saves when you click outside the box</small></label>
    <div class="row"><label class="fld">Start date<input type="date" data-fk="start-${t.id}" data-act="schedule" data-id="${t.id}" data-field="start" value="${esc(t.start||'')}"></label><label class="fld">Due date<input type="date" data-fk="du-${t.id}" data-act="schedule" data-field="due" data-id="${t.id}" value="${esc(t.due)}"></label></div>
-   <div class="edit-sec"><h4>Proof</h4>
+   `:''}
+   ${section==='notes'?`<label class="fld">Note (blockers, links, results)<textarea data-fk="nt-${t.id}" data-id="${t.id}" data-act="notes">${esc(t.notes)}</textarea><small>Saves when you click outside the box</small></label>`:''}
+   ${section==='proof'?`<div class="edit-sec"><h4>Proof</h4>
     <label class="drop" data-drop="${t.id}"><input type="file" class="vh" data-fk="pf-${t.id}" data-act="proof" data-id="${t.id}" accept="image/*,.pdf,.csv,.txt,.zip"><span class="drop-ic" aria-hidden="true">+</span><span><b>Add a screenshot or file</b><small>Click to choose, or drop it here. Images, PDF, CSV, ZIP up to 20 MB.</small></span></label></div>
-   <div class="edit-sec"><h4>Comments</h4>
+   `:''}
+   ${section==='comments'?`<div class="edit-sec"><h4>Comments</h4>
     <div class="comments" id="cm-${t.id}">${commentsHtml(t.id)}</div>
     <form class="cform" data-form="comment" data-id="${t.id}"><label class="vh" for="ca-${t.id}">Your name</label><select id="ca-${t.id}" name="author">${authorOpts()}</select><label class="vh" for="ct-${t.id}">Comment</label><input id="ct-${t.id}" type="text" name="text" maxlength="1500" placeholder="Write a comment for the team" required><button class="btn small" type="submit">Post</button></form></div>
-   <div class="edit-sec"><h4>Report</h4>${linkedHtml(t)}
+   `:''}
+   ${section==='report'?`<div class="edit-sec"><h4>Report</h4>${linkedHtml(t)}
     <form class="edit" style="margin:0" data-form="taskreport" data-id="${t.id}">
      <div class="grid2"><label class="fld">Kind<select name="entryType">${opt('Report draft','Report draft')}${opt('Test result','Test result')}${opt('Issue','Issue (problem or unfinished feature)')}</select></label>
      <label class="fld">Title<input type="text" name="title" required maxlength="150" value="${esc(short(t.title))}"></label></div>
      <label class="fld">Text<textarea name="body" placeholder="What you did, what you measured, or what went wrong. A blank line starts a new paragraph."></textarea></label>
      <div><button class="btn small" type="submit">Save to report</button></div></form></div>
+   `:''}
  </div>`:''}</li>`;
 }
 function weekBlocks(ts){
@@ -492,7 +498,13 @@ function uploadProof(t,f){
  save(`proof “${f.name}” on “${short(t.title)}”`,()=>t.proof.push(local),()=>t.proof=t.proof.filter(x=>x!==local),()=>api.send('POST',`/api/tasks/${t.id}/proof`,fd),{reload:true});
 }
 const panel=document.getElementById('panel');
-panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=toggle]');if(!b)return;const id=b.dataset.id;if(open.has(id))open.delete(id);else{open.add(id);loadComments(id)}render()});
+panel.addEventListener('click',e=>{
+ const button=e.target.closest('[data-act=toggle]');if(!button)return;
+ const id=button.dataset.id,section=button.dataset.section||'details';
+ if(open.has(id)&&(taskSections.get(id)||'details')===section)open.delete(id);
+ else{open.add(id);taskSections.set(id,section);if(section==='comments')loadComments(id)}
+ render();
+});
 panel.addEventListener('change',e=>{
  const el=e.target,act=el.dataset.act,id=el.dataset.id;if(!act)return;
  const t=S.tasks.find(x=>x.id===id);
