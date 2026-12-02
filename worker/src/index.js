@@ -84,6 +84,7 @@ async function state(env) {
       start: t.properties['Due date']?.date?.end ? date(t.properties['Due date']) : '',
       due: t.properties['Due date']?.date?.end || date(t.properties['Due date']),
       done: !!t.properties.Done?.checkbox, notes: text(t.properties.Notes), proof: files(t.properties.Proof),
+      block: text(t.properties.Block),
       edited: t.last_edited_time
     })),
     issues: issues.map((i) => ({
@@ -95,6 +96,7 @@ async function state(env) {
     })).filter((i) => !i.title.includes('<')), // hide the template pages
     milestones: milestones.map((m) => ({
       id: id(m.id), url: m.url, title: text(m.properties.Milestone), date: date(m.properties.Date),
+      end: m.properties.Date?.date?.end || '',
       kind: sel(m.properties.Kind), required: text(m.properties["What's required"]), source: text(m.properties.Source)
     })),
     loadedAt: new Date().toISOString()
